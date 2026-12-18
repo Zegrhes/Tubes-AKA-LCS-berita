@@ -36,8 +36,7 @@ def inject_css() -> None:
         st.markdown(style_file.read(), unsafe_allow_html=True)
 
 
-def page_header(kicker: str, title: str, lede: str = "") -> None:
-    st.markdown(f'<div class="page-kicker">{kicker}</div>', unsafe_allow_html=True)
+def page_header(title: str, lede: str = "") -> None:
     st.title(title)
     if lede:
         st.markdown(f'<p class="page-lede">{lede}</p>', unsafe_allow_html=True)

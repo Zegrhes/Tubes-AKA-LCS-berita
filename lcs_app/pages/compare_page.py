@@ -119,10 +119,10 @@ def _render_result(result: dict) -> None:
             st.pyplot(fig)
             plt.close(fig)
 
-        st.markdown(
-            "**Cara baca.** Iteratif memakai DP bottom-up `O(n·m)`. Rekursif naif menjelajahi ulang "
-            "submasalah yang sama sehingga bisa eksponensial. Rekursif + memoization menyimpan hasil "
-            "submasalah agar tetap `Θ(n·m)` dengan pendekatan top-down."
+        st.caption(
+            "Iteratif memakai DP bottom-up O(n·m). Rekursif + memo menyimpan submasalah "
+            "(top-down, Θ(n·m)). Rekursif naif menghitung ulang submasalah yang sama sehingga "
+            "waktunya eksponensial."
         )
 
     with detail_tab:
@@ -142,10 +142,9 @@ def _render_result(result: dict) -> None:
 
 def render(df: pd.DataFrame) -> None:
     page_header(
-        "Demo 1 · Perbandingan Dua Judul",
         "Bandingkan Dua Judul",
-        "Pilih dua judul dari dataset, jalankan satu atau beberapa algoritma sekaligus, "
-        "lalu bandingkan hasil LCS, tabel DP, subsequence, dan running time.",
+        "Pilih dua judul dari dataset, jalankan satu atau beberapa algoritma, lalu lihat "
+        "hasil LCS, tabel DP, dan waktu eksekusinya.",
     )
 
     col1, col2 = st.columns(2, gap="large")
@@ -165,8 +164,8 @@ def render(df: pd.DataFrame) -> None:
         (ALGO_NAIVE, a3.checkbox(ALGO_NAIVE, value=True, key="cmp_use_naive")),
     ]
     st.caption(
-        "Rekursif naif berjalan eksponensial; pada halaman ini dibatasi 3.000.000 panggilan "
-        "fungsi per perbandingan. Jika batas tercapai, statusnya menjadi timeout."
+        "Rekursif naif dibatasi 3.000.000 panggilan fungsi per perbandingan. "
+        "Jika batas tercapai, statusnya menjadi timeout."
     )
 
     if st.button("Bandingkan Judul", type="primary", key="cmp_run"):

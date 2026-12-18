@@ -84,9 +84,9 @@ def _complexity_table() -> pd.DataFrame:
         [
             {
                 "Algoritma": "Iteratif (DP bottom-up)",
-                "Best": "Θ(n·m)",
-                "Average": "Θ(n·m)",
-                "Worst": "Θ(n·m)",
+                "Terbaik": "Θ(n·m)",
+                "Rata-rata": "Θ(n·m)",
+                "Terburuk": "Θ(n·m)",
                 "Big-O": "O(n·m)",
                 "Θ": "Θ(n·m)",
                 "Ω": "Ω(n·m)",
@@ -94,9 +94,9 @@ def _complexity_table() -> pd.DataFrame:
             },
             {
                 "Algoritma": "Rekursif naif",
-                "Best": "Ω(min(n,m))",
-                "Average": "eksponensial",
-                "Worst": "O(2^(n+m))",
+                "Terbaik": "Ω(min(n,m))",
+                "Rata-rata": "eksponensial",
+                "Terburuk": "O(2^(n+m))",
                 "Big-O": "O(2^(n+m))",
                 "Θ": "Θ(2^(n+m)/√(n+m))",
                 "Ω": "Ω(min(n,m))",
@@ -104,9 +104,9 @@ def _complexity_table() -> pd.DataFrame:
             },
             {
                 "Algoritma": "Rekursif + memo",
-                "Best": "Θ(n·m)",
-                "Average": "Θ(n·m)",
-                "Worst": "Θ(n·m)",
+                "Terbaik": "Θ(n·m)",
+                "Rata-rata": "Θ(n·m)",
+                "Terburuk": "Θ(n·m)",
                 "Big-O": "O(n·m)",
                 "Θ": "Θ(n·m)",
                 "Ω": "Ω(n·m)",
@@ -123,21 +123,17 @@ def _show_chart(fig) -> None:
 
 def render() -> None:
     page_header(
-        "Landasan Teori",
-        "Big-O, Big-Theta, dan Big-Omega",
-        "Perbandingan kelas kompleksitas waktu algoritma LCS iteratif dan rekursif.",
+        "Notasi Big-O, Θ, dan Ω",
+        "Definisi batas atas, batas bawah, dan batas ketat untuk kompleksitas waktu algoritma LCS.",
     )
     st.markdown(
         """
-        Untuk fungsi waktu `T(n)` dan fungsi pembanding `g(n)`:
-
-        - **Big-O `O(g(n))`** — batas atas: ada `c > 0` dan `n₀` sehingga `0 ≤ T(n) ≤ c·g(n)` untuk semua `n ≥ n₀`.
-        - **Big-Omega `Ω(g(n))`** — batas bawah: ada `c > 0` dan `n₀` sehingga `0 ≤ c·g(n) ≤ T(n)` untuk semua `n ≥ n₀`.
-        - **Big-Theta `Θ(g(n))`** — batas ketat: `T(n) = Θ(g(n))` jika sekaligus `O(g(n))` dan `Ω(g(n))`.
-
-        Untuk LCS dua barisan token dengan panjang `n` dan `m`:
+        - **Big-O `O(g(n))`**: batas atas. Ada `c > 0` dan `n₀` sehingga `0 ≤ T(n) ≤ c·g(n)` untuk semua `n ≥ n₀`.
+        - **Big-Omega `Ω(g(n))`**: batas bawah. Ada `c > 0` dan `n₀` sehingga `0 ≤ c·g(n) ≤ T(n)` untuk semua `n ≥ n₀`.
+        - **Big-Theta `Θ(g(n))`**: batas ketat. `T(n) = Θ(g(n))` jika `T(n) = O(g(n))` dan `T(n) = Ω(g(n))`.
         """
     )
+    st.markdown("Untuk LCS dua barisan token dengan panjang `n` dan `m`:")
     st.dataframe(_complexity_table(), hide_index=True)
     st.caption(
         "Rekursif naif: kasus terbaik terjadi saat semua token cocok berurutan; "
@@ -154,19 +150,13 @@ def render() -> None:
         """
     )
 
-    st.markdown("---")
-    st.subheader("Grafik 1 — Definisi Θ: batas bawah dan batas atas")
+    st.subheader("Batas bawah dan batas atas Θ")
     _show_chart(_theta_definition_chart())
 
-    st.subheader("Grafik 2 — Polinomial Θ(n·m) vs Eksponensial O(2^(n+m))")
+    st.subheader("Pertumbuhan polinomial vs eksponensial")
     _show_chart(_growth_comparison_chart())
 
     st.markdown(
-        """
-        **Kesimpulan efisiensi.** Algoritma iteratif adalah pilihan tepat untuk LCS karena
-        `Θ(n·m)` pada semua kasus. Rekursif naif tidak efisien untuk input besar karena
-        eksponensial, meskipun sederhana untuk input sangat kecil. Rekursif + memoization
-        mencapai kelas kompleksitas yang sama dengan iteratif (`Θ(n·m)`) dengan overhead
-        konstanta dan stack yang lebih besar.
-        """
+        "Iteratif dan rekursif + memo berada di kelas `Θ(n·m)`. Rekursif naif hanya praktis "
+        "untuk input sangat kecil karena pertumbuhannya `O(2^(n+m))`."
     )

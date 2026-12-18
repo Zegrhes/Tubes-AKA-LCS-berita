@@ -12,9 +12,8 @@ from lcs_app.theme import page_header, style_axes
 
 def render(df: pd.DataFrame) -> None:
     page_header(
-        "Data & Eksperimen",
         "Eksplorasi Dataset",
-        "Ringkasan Indonesian News Title Dataset dan hasil eksperimen dari notebook analisis.",
+        "Ringkasan Indonesian News Title Dataset dan hasil eksperimen notebook.",
     )
 
     c1, c2, c3 = st.columns(3)
@@ -22,7 +21,6 @@ def render(df: pd.DataFrame) -> None:
     c2.metric("Kategori", f"{df['category'].nunique()}")
     c3.metric("Median token/judul", f"{df['token_count'].median():.0f}")
 
-    st.markdown("---")
     col1, col2 = st.columns(2, gap="large")
     with col1:
         st.subheader("Distribusi panjang token judul")
@@ -35,7 +33,6 @@ def render(df: pd.DataFrame) -> None:
         )
         ax.set_xlabel("Jumlah token")
         ax.set_ylabel("Jumlah judul")
-        ax.set_title("Sebaran panjang judul setelah tokenisasi", loc="left")
         style_axes(ax)
         fig.tight_layout()
         st.pyplot(fig)
@@ -54,7 +51,6 @@ def render(df: pd.DataFrame) -> None:
             f'<div class="example-list">{rows_html}</div>', unsafe_allow_html=True
         )
 
-    st.markdown("---")
     st.subheader("Hasil eksperimen notebook")
     if os.path.exists(LCS_RESULTS_PATH):
         with open(LCS_RESULTS_PATH, encoding="utf-8") as f:
@@ -70,8 +66,8 @@ def render(df: pd.DataFrame) -> None:
             st.dataframe(top_similar, hide_index=True)
 
         st.markdown(
-            f"**Kategori pasangan terdekat:** `{payload.get('category', '')}` — "
-            "pasangan judul paling mirip dalam sampel 500 judul"
+            f"Pasangan judul paling mirip dari sampel 500 judul kategori "
+            f"**{payload.get('category', '')}**:"
         )
         pairs = pd.DataFrame(payload.get("category_top_pairs", []))
         if not pairs.empty:

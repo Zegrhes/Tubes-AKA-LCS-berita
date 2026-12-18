@@ -73,9 +73,8 @@ def _render_scale_selector(options: list[str], key: str) -> str:
 
 def _render_length_tab() -> None:
     st.markdown(
-        "Dua string sintetis dibuat dengan token yang **saling lepas** (tidak ada token sama), "
-        "sehingga kasus rekursif naif merupakan **kasus terburuk** (selalu bercabang dua). "
-        "Iteratif dan rekursif + memoization diukur untuk setiap panjang `L` token."
+        "Dua string sintetis tanpa token yang sama dipakai agar rekursif naif selalu berada "
+        "di kasus terburuk. Iteratif dan rekursif + memo diukur untuk setiap panjang `L` token."
     )
     sizes_text = st.text_input(
         "Daftar ukuran panjang token (pisahkan koma)",
@@ -83,8 +82,8 @@ def _render_length_tab() -> None:
         key="bench_len_sizes",
     )
     st.caption(
-        f"Rekursif naif hanya dijalankan untuk panjang ≤ {NAIVE_BENCH_MAX_LEN} token "
-        f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan); ukuran lebih besar ditandai timeout/dilewati."
+        f"Rekursif naif hanya dijalankan sampai L ≤ {NAIVE_BENCH_MAX_LEN} token "
+        f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan). Ukuran lebih besar ditandai timeout atau dilewati."
     )
     if st.button("Jalankan Benchmark Panjang", type="primary", key="bench_len_run"):
         sizes = parse_sizes(sizes_text)
@@ -114,16 +113,15 @@ def _render_length_tab() -> None:
         "bench_len_download",
     )
     st.markdown(
-        "**Analisis.** Iteratif dan rekursif + memoization mengikuti kurva polinomial `Θ(n·m)`; "
-        "pada log-log terlihat sejajar dengan garis `c·n²`. Rekursif naif meledak secara "
-        "eksponensial `O(2^(n+m))` sehingga tidak layak untuk input besar."
+        "Iteratif dan rekursif + memo mengikuti pertumbuhan polinomial `Θ(n·m)`. Rekursif naif "
+        "meledak secara eksponensial `O(2^(n+m))`, sehingga tidak layak untuk input besar."
     )
 
 
 def _render_scan_tab(df: pd.DataFrame) -> None:
     st.markdown(
-        "Judul acuan dibandingkan dengan `N` judul pertama dataset. Total waktu pemindaian "
-        "adalah `O(N · n · m)`: linear terhadap jumlah judul yang dipindai."
+        "Judul acuan dibandingkan dengan `N` judul pertama dataset. Biaya totalnya "
+        "`O(N · n · m)`, linear terhadap jumlah judul yang dipindai."
     )
     query = title_picker("Judul acuan benchmark", "bench_scan", df)
     sizes_scan_text = st.text_input(
@@ -168,19 +166,17 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
         "bench_scan_download",
     )
     st.markdown(
-        "**Analisis.** Kedua algoritma tumbuh **linear terhadap N** (garis lurus pada skala "
-        "log-log). Rekursif + memoization memiliki konstanta lebih besar karena overhead "
-        "pemanggilan fungsi dan dictionary memo, tetapi kelas kompleksitasnya sama, yaitu "
-        "`Θ(N · n · m)` untuk total pemindaian."
+        "Kedua algoritma tumbuh linear terhadap `N`. Rekursif + memo memiliki konstanta lebih "
+        "besar karena overhead pemanggilan fungsi dan dictionary, tetapi kelas kompleksitas totalnya "
+        "tetap `Θ(N · n · m)`."
     )
 
 
 def render(df: pd.DataFrame) -> None:
     page_header(
-        "Demo 3 · Eksperimen Efisiensi",
         "Benchmark & Grafik",
-        "Tentukan ukuran masukan, bandingkan running time iteratif vs rekursif dalam tabel, "
-        "lalu lihat grafik pertumbuhannya terhadap kurva teori.",
+        "Tentukan ukuran masukan, bandingkan waktu iteratif dan rekursif dalam tabel, "
+        "lalu lihat pertumbuhannya terhadap kurva teori.",
     )
 
     tab_len, tab_scan = st.tabs(["Panjang judul (token)", "Jumlah judul dipindai"])

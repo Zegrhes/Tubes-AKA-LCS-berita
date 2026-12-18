@@ -71,7 +71,7 @@ def _select_results(
         )
         label = f"Similarity ≥ {threshold:.2f}"
     shown = shown.reset_index(drop=True)
-    shown.insert(0, "Rank", range(1, len(shown) + 1))
+    shown.insert(0, "Peringkat", range(1, len(shown) + 1))
     return shown, label
 
 
@@ -108,8 +108,8 @@ def _render_similarity_histogram(state: dict) -> None:
 def _render_result_table(shown: pd.DataFrame) -> None:
     if shown.empty:
         st.info(
-            "Tidak ada judul yang melewati ambang similarity. "
-            "Coba turunkan slider threshold atau perbesar batas judul yang dipindai."
+            "Tidak ada judul di atas ambang similarity. "
+            "Turunkan threshold atau perbesar batas judul yang dipindai."
         )
         return
 
@@ -125,7 +125,7 @@ def _render_result_table(shown: pd.DataFrame) -> None:
         display,
         hide_index=True,
         column_config={
-            "Rank": st.column_config.NumberColumn("Rank", width="small"),
+            "Peringkat": st.column_config.NumberColumn("Peringkat", width="small"),
             "LCS": st.column_config.NumberColumn("LCS", width="small"),
             "Similarity": st.column_config.ProgressColumn(
                 "Similarity",
@@ -158,9 +158,8 @@ def _render_results(state: dict) -> None:
 
     st.subheader("Perbandingan algoritma")
     st.caption(
-        "Semua algoritma menghasilkan panjang LCS yang sama; perbedaan ada pada waktu eksekusi "
-        "dan rata-rata waktu per judul. Waktu yang diukur adalah waktu komputasi LCS saja, "
-        "tanpa overhead rendering progress bar maupun grafik."
+        "Semua algoritma menghasilkan LCS yang sama. Waktu yang diukur hanya komputasi LCS, "
+        "tanpa rendering grafik maupun progress bar."
     )
     timing_display = pd.DataFrame(
         [
@@ -179,8 +178,8 @@ def _render_results(state: dict) -> None:
 
     st.subheader("Time lapse pemindaian")
     st.caption(
-        "Sumbu X = jumlah judul yang sudah dianalisis; sumbu Y = waktu komputasi kumulatif sejak "
-        "pemindaian dimulai. Setiap garis mewakili satu algoritma."
+        "Jumlah judul yang sudah dianalisis terhadap waktu komputasi kumulatif. "
+        "Setiap garis mewakili satu algoritma."
     )
     fig = make_time_lapse_chart(timing_rows)
     st.pyplot(fig)
@@ -230,8 +229,8 @@ def _render_controls(df: pd.DataFrame) -> dict:
     ]
     if use_naive:
         st.caption(
-            "Rekursif naif tumbuh eksponensial (100 judul acuan ±9 token bisa ±8 detik), "
-            f"sehingga dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul."
+            "Rekursif naif tumbuh eksponensial. Pada dataset ini, 100 judul dengan acuan "
+            f"±9 token memakan sekitar 8 detik, sehingga dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul."
         )
 
     c1, c2, c3 = st.columns(3)
@@ -267,10 +266,9 @@ def _render_controls(df: pd.DataFrame) -> dict:
 
 def render(df: pd.DataFrame) -> None:
     page_header(
-        "Demo 2 · Pencarian Kemiripan",
         "Cari Judul Mirip",
-        "Pilih satu judul acuan, cari judul yang mirip memakai LCS, dan bandingkan "
-        "beberapa algoritma sekaligus pada batas jumlah judul yang kamu tentukan.",
+        "Pilih judul acuan, tentukan batas judul, lalu bandingkan algoritma yang dicentang "
+        "untuk mencari judul dengan struktur kata yang mirip.",
     )
 
     controls = _render_controls(df)
@@ -287,7 +285,7 @@ def render(df: pd.DataFrame) -> None:
     elif naive_blocked:
         st.warning(
             f"Rekursif naif dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul. "
-            "Kurangi batas judul menjadi 10, 25, atau 100, atau hapus centang Rekursif Naif."
+            "Pilih batas 10, 25, atau 100, atau hapus centang Rekursif Naif."
         )
 
     if st.button(

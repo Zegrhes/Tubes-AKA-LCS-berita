@@ -18,9 +18,9 @@ def _filtered_titles(df: pd.DataFrame, category: str, keyword: str) -> pd.DataFr
 
 def _result_caption(total: int) -> str:
     if total == 0:
-        return "0 judul cocok — coba kata kunci lain"
+        return "0 judul cocok. Coba kata kunci lain."
     if total > MAX_TITLE_OPTIONS:
-        return f"{total:,} judul cocok — menampilkan {MAX_TITLE_OPTIONS} pertama"
+        return f"{total:,} judul cocok, menampilkan {MAX_TITLE_OPTIONS} pertama"
     return f"{total:,} judul cocok"
 
 

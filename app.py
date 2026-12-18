@@ -33,7 +33,7 @@ SIDEBAR_FOOTER = """
 
 def main() -> None:
     st.set_page_config(
-        page_title="LCS Judul Berita — AKA OAS",
+        page_title="LCS Judul Berita - AKA OAS",
         layout="wide",
     )
     inject_css()
