@@ -1,18 +1,15 @@
 <style>
 :root {
-    --bg: #0F1412;
-    --bg-deep: #0B100E;
-    --surface: #171D1B;
-    --surface-raised: #1D2522;
-    --border: #2B3531;
-    --border-soft: #212A26;
-    --text: #E9E5DA;
-    --text-soft: #C5C0B4;
-    --muted: #9B9589;
-    --accent: #5DB7A6;
-    --accent-strong: #267A6D;
-    --amber: #E0A458;
-    --coral: #D97A6C;
+    --bg: #F7F4ED;
+    --surface: #EFEBE1;
+    --surface-raised: #FAF8F3;
+    --border: #D8D1C3;
+    --border-soft: #E5DFD3;
+    --text: #1C1F1E;
+    --text-soft: #3D3A34;
+    --muted: #6B665C;
+    --accent: #145C53;
+    --accent-strong: #145C53;
 }
 
 .stApp {
@@ -134,7 +131,7 @@ code {
 }
 
 [data-testid="stSidebar"] {
-    background-color: #121815;
+    background-color: var(--surface);
     border-right: 1px solid var(--border);
 }
 
@@ -145,12 +142,12 @@ code {
 [data-testid="stSidebar"] [role="radiogroup"] label {
     padding: 0.34rem 0.55rem;
     margin-left: -0.55rem;
-    border-radius: 4px;
+    border-radius: 3px;
     transition: background-color 120ms ease;
 }
 
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-    background-color: var(--surface-raised);
+    background-color: var(--border-soft);
 }
 
 [data-testid="stSidebar"] [role="radiogroup"] label p {
@@ -178,11 +175,11 @@ code {
 }
 
 .stButton > button {
-    border-radius: 4px;
+    border-radius: 3px;
     font-weight: 600;
     letter-spacing: 0.01em;
     border: 1px solid var(--border);
-    background-color: var(--surface);
+    background-color: var(--surface-raised);
     color: var(--text);
     transition: background-color 120ms ease, border-color 120ms ease;
 }
@@ -196,13 +193,13 @@ code {
 .stButton > button[data-testid="stBaseButton-primary"] {
     background-color: var(--accent-strong) !important;
     border-color: var(--accent-strong) !important;
-    color: #F4F0E6 !important;
+    color: #F7F4ED !important;
 }
 
 .stButton > button[kind="primary"]:hover,
 .stButton > button[data-testid="stBaseButton-primary"]:hover {
-    background-color: #226A5E !important;
-    border-color: #226A5E !important;
+    background-color: #1A6B60 !important;
+    border-color: #1A6B60 !important;
 }
 
 .stButton > button:disabled {
@@ -212,7 +209,7 @@ code {
 
 [data-testid="stDataFrame"] {
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 .stTabs [data-baseweb="tab-list"] {
@@ -232,8 +229,8 @@ code {
 
 [data-testid="stExpander"] details {
     border-color: var(--border);
-    border-radius: 4px;
-    background-color: var(--surface);
+    border-radius: 3px;
+    background-color: var(--surface-raised);
 }
 
 [data-testid="stToolbar"] {
@@ -268,7 +265,7 @@ code {
 }
 
 [data-testid="stCodeBlock"], pre {
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 hr {

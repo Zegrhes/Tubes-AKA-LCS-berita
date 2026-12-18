@@ -24,15 +24,15 @@ NAIVE_BENCH_MAX_LEN = 11
 NAIVE_BENCH_MAX_CALLS = 4_000_000
 
 PALETTE = {
-    "background": "#0F1412",
-    "surface": "#171D1B",
-    "text": "#E9E5DA",
-    "muted": "#9B9589",
-    "grid": "#2B3531",
-    "teal": "#5DB7A6",
-    "amber": "#E0A458",
-    "coral": "#D97A6C",
-    "blue": "#7FA8C9",
+    "background": "#F7F4ED",
+    "surface": "#EFEBE1",
+    "text": "#1C1F1E",
+    "muted": "#6B665C",
+    "grid": "#D8D1C3",
+    "teal": "#145C53",
+    "amber": "#B5653B",
+    "coral": "#4B5D67",
+    "blue": "#4B5D67",
 }
 
 ALGO_COLORS = {

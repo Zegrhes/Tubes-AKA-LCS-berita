@@ -52,7 +52,7 @@ Tubes-AKA-LCS-berita/
 │       ├── theory_page.py         # Teori Kompleksitas
 │       └── explore_page.py        # Eksplorasi Dataset
 ├── assets/
-│   └── style.css                  # Tema gelap editorial
+│   └── style.css                  # Tema editorial kertas dan tinta
 ├── analisis_lcs_berita.ipynb      # Eksperimen dan analisis notebook
 ├── requirements.txt
 ├── README.md
@@ -88,7 +88,7 @@ Tanpa `results/lcs_results.json`, halaman **Eksplorasi Dataset** tetap berjalan 
 5. **Teori Kompleksitas**: tabel kelas kompleksitas dan grafik Big-O / Θ / Ω.
 6. **Eksplorasi Dataset**: distribusi data dan hasil eksperimen notebook.
 
-Tema antarmuka memakai mode gelap editorial yang diatur di `.streamlit/config.toml` dan `assets/style.css`. Warna grafik mengikuti `lcs_app/config.py`.
+Tema antarmuka memakai mode terang editorial (latar kertas, tinta gelap, aksen teal) yang diatur di `.streamlit/config.toml` dan `assets/style.css`. Warna grafik mengikuti `lcs_app/config.py`.
 
 ## Catatan Rekursif Naif
 
