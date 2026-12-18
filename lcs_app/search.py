@@ -12,7 +12,6 @@ def run_search(
     df: pd.DataFrame,
     limit: int,
     algo: str,
-    progress_bar=None,
 ) -> tuple[pd.DataFrame, float, np.ndarray, list[dict]]:
     """Pindai `limit` judul pertama dengan satu algoritma LCS.
 
@@ -37,8 +36,6 @@ def run_search(
                 "waktu_kumulatif_ms": compute_ms,
             }
         )
-        if progress_bar is not None:
-            progress_bar.progress(index / total)
 
     def compute_length(tokens: tuple[str, ...]) -> int:
         if algo == ALGO_ITER:
@@ -66,8 +63,6 @@ def run_search(
         raise RuntimeError(f"Rekursif naif terlalu berat: {exc}") from exc
 
     elapsed_ms = compute_ms
-    if progress_bar is not None:
-        progress_bar.progress(1.0)
 
     sims = [
         lc.similarity(length, query_tokens, tokens)

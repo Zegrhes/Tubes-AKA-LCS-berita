@@ -143,8 +143,8 @@ def _render_result(result: dict) -> None:
 def render(df: pd.DataFrame) -> None:
     page_header(
         "Bandingkan Dua Judul",
-        "Pilih dua judul dari dataset, jalankan satu atau beberapa algoritma, lalu lihat "
-        "hasil LCS, tabel DP, dan waktu eksekusinya.",
+        "Pilih dua judul, centang algoritma yang ingin dibandingkan, lalu tekan "
+        "Mulai Perbandingan.",
     )
 
     col1, col2 = st.columns(2, gap="large")
@@ -168,17 +168,29 @@ def render(df: pd.DataFrame) -> None:
         "Jika batas tercapai, statusnya menjadi timeout."
     )
 
-    if st.button("Bandingkan Judul", type="primary", key="cmp_run"):
-        selected = [algo for algo, enabled in algorithm_controls if enabled]
-        if not title_a or not title_b:
-            st.warning("Pilih kedua judul terlebih dahulu.")
-        elif not selected:
-            st.warning("Pilih minimal satu algoritma.")
-        else:
-            tok_a = lc.tokenize(title_a)
-            tok_b = lc.tokenize(title_b)
+    selected = [algo for algo, enabled in algorithm_controls if enabled]
+    can_run = bool(title_a and title_b and selected)
+    run_clicked = st.button(
+        "Mulai Perbandingan",
+        type="primary",
+        key="cmp_run",
+        disabled=not can_run,
+    )
+
+    if not title_a or not title_b:
+        st.warning("Pilih kedua judul terlebih dahulu.")
+        return
+    if not selected:
+        st.warning("Pilih minimal satu algoritma.")
+        return
+
+    cache_key = (title_a, title_b, tuple(selected))
+    if run_clicked:
+        tok_a = lc.tokenize(title_a)
+        tok_b = lc.tokenize(title_b)
+        with st.spinner("Menghitung LCS..."):
             lcs_len, sequence, dp = lc.lcs_table(tok_a, tok_b)
-            st.session_state["cmp_result"] = {
+            result = {
                 "title_a": title_a,
                 "title_b": title_b,
                 "tok_a": tok_a,
@@ -188,7 +200,15 @@ def render(df: pd.DataFrame) -> None:
                 "sequence": sequence,
                 "dp": dp,
             }
+        st.session_state["cmp_cache"] = {"key": cache_key, "result": result}
 
-    result = st.session_state.get("cmp_result")
-    if result:
-        _render_result(result)
+    cached = st.session_state.get("cmp_cache")
+    if cached is None:
+        st.info("Tekan Mulai Perbandingan untuk menghitung LCS dan waktu.")
+        return
+    if cached["key"] != cache_key:
+        st.info(
+            "Pilihan sudah berubah. Tekan Mulai Perbandingan untuk memperbarui hasil."
+        )
+
+    _render_result(cached["result"])

@@ -171,3 +171,23 @@ def analyze_scan_scaling(scan_df: pd.DataFrame) -> pd.DataFrame:
             )
         )
     return pd.DataFrame(rows)
+
+
+def analyze_time_lapse_scaling(timing_rows: list[dict]) -> pd.DataFrame:
+    """Uji empiris time lapse pencarian: waktu kumulatif linear terhadap jumlah judul dianalisis."""
+    rows = []
+    for row in timing_rows:
+        checkpoints = row["_checkpoints"]
+        x = [item["judul_dianalisis"] for item in checkpoints]
+        y = [item["waktu_kumulatif_ms"] for item in checkpoints]
+        label = ALGO_SHORT.get(row["Algoritma"], row["Algoritma"])
+        rows.append(
+            _power_row(
+                label,
+                "Θ(N · n · m) → linear terhadap N",
+                LINEAR_PREDICTION,
+                x,
+                y,
+            )
+        )
+    return pd.DataFrame(rows)

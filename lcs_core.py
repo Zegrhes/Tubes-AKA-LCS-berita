@@ -26,7 +26,12 @@ def lcs_iterative(a: TokenSequence, b: TokenSequence) -> int:
             if token_a == b[j - 1]:
                 current[j] = previous[j - 1] + 1
             else:
-                current[j] = max(current[j - 1], previous[j])
+                above = previous[j]
+                left = current[j - 1]
+                if left >= above:
+                    current[j] = left
+                else:
+                    current[j] = above
         previous = current
     return previous[m]
 
@@ -45,7 +50,12 @@ def lcs_table(
             if token_a == b[j - 1]:
                 current[j] = previous[j - 1] + 1
             else:
-                current[j] = max(current[j - 1], previous[j])
+                above = previous[j]
+                left = current[j - 1]
+                if left >= above:
+                    current[j] = left
+                else:
+                    current[j] = above
 
     subsequence = []
     i, j = n, m
@@ -81,7 +91,11 @@ def lcs_recursive_naive(
             return 0
         if a[i - 1] == b[j - 1]:
             return 1 + solve(i - 1, j - 1)
-        return max(solve(i - 1, j), solve(i, j - 1))
+        skip_a = solve(i - 1, j)
+        skip_b = solve(i, j - 1)
+        if skip_a >= skip_b:
+            return skip_a
+        return skip_b
 
     return solve(len(a), len(b)), calls
 
@@ -98,12 +112,18 @@ def lcs_recursive_memo(a: TokenSequence, b: TokenSequence) -> tuple[int, int]:
         if i == 0 or j == 0:
             return 0
         key = (i, j)
-        if key in memo:
-            return memo[key]
+        cached = memo.get(key)
+        if cached is not None:
+            return cached
         if a[i - 1] == b[j - 1]:
             result = 1 + solve(i - 1, j - 1)
         else:
-            result = max(solve(i - 1, j), solve(i, j - 1))
+            skip_a = solve(i - 1, j)
+            skip_b = solve(i, j - 1)
+            if skip_a >= skip_b:
+                result = skip_a
+            else:
+                result = skip_b
         memo[key] = result
         return result
 

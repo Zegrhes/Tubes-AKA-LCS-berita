@@ -4,7 +4,7 @@ import streamlit as st
 
 import lcs_core as lc
 from lcs_app.charts import make_time_lapse_chart, make_timing_chart
-from lcs_app.components import title_picker
+from lcs_app.components import render_empirical_section, title_picker
 from lcs_app.config import (
     ALGO_ITER,
     ALGO_MEMO,
@@ -13,11 +13,12 @@ from lcs_app.config import (
     NAIVE_SEARCH_MAX_LIMIT,
     PALETTE,
 )
+from lcs_app.empirical import analyze_time_lapse_scaling
 from lcs_app.search import run_search
 from lcs_app.theme import page_header, style_axes
 
 LIMIT_OPTIONS = [10, 25, 100, 1000, 5000, 10000, 50000, "Semua"]
-DEFAULT_LIMIT_INDEX = 5
+DEFAULT_LIMIT_INDEX = 3
 DISPLAY_ROW_LIMIT = 500
 
 
@@ -26,18 +27,15 @@ def _run_algorithm_comparison(
     df: pd.DataFrame,
     limit: int,
     selected_algos: list[str],
-    progress,
 ) -> tuple[list[dict], pd.DataFrame, object]:
     timing_rows = []
     first_result = None
     first_sims = None
 
     for algo in selected_algos:
-        progress.progress(0.0, text=f"Menjalankan {algo}...")
-        with st.spinner(f"Memindai {limit:,} judul dengan {algo}..."):
-            result, elapsed_ms, sims, checkpoints = run_search(
-                query_tokens, df, limit, algo, progress_bar=progress
-            )
+        result, elapsed_ms, sims, checkpoints = run_search(
+            query_tokens, df, limit, algo
+        )
         timing_rows.append(
             {
                 "Algoritma": algo,
@@ -160,7 +158,7 @@ def _render_results(state: dict) -> None:
     st.subheader("Perbandingan algoritma")
     st.caption(
         "Semua algoritma menghasilkan LCS yang sama. Waktu yang diukur hanya komputasi LCS, "
-        "tanpa rendering grafik maupun progress bar."
+        "tanpa rendering grafik."
     )
     timing_display = pd.DataFrame(
         [
@@ -185,6 +183,12 @@ def _render_results(state: dict) -> None:
     fig = make_time_lapse_chart(timing_rows)
     st.pyplot(fig)
     plt.close(fig)
+
+    render_empirical_section(
+        analyze_time_lapse_scaling(timing_rows),
+        "Waktu kumulatif dihitung dari checkpoint time lapse. Eksponen mendekati 1 berarti "
+        "waktu bertambah linear terhadap jumlah judul yang dianalisis.",
+    )
 
     st.subheader("Hasil pencarian")
     _render_result_table(shown)
@@ -268,8 +272,7 @@ def _render_controls(df: pd.DataFrame) -> dict:
 def render(df: pd.DataFrame) -> None:
     page_header(
         "Cari Judul Mirip",
-        "Pilih judul acuan, tentukan batas judul, lalu bandingkan algoritma yang dicentang "
-        "untuk mencari judul dengan struktur kata yang mirip.",
+        "Pilih judul acuan, tentukan batas dan algoritma, lalu tekan Mulai Pencarian.",
     )
 
     controls = _render_controls(df)
@@ -278,49 +281,64 @@ def render(df: pd.DataFrame) -> None:
     has_algorithm = bool(selected_algos)
     has_query = bool(controls["query"])
     naive_blocked = ALGO_NAIVE in selected_algos and limit > NAIVE_SEARCH_MAX_LIMIT
+    can_run = has_query and has_algorithm and not naive_blocked
+    run_clicked = st.button(
+        "Mulai Pencarian",
+        type="primary",
+        key="search_run",
+        disabled=not can_run,
+    )
 
     if not has_query:
         st.warning("Pilih judul acuan terlebih dahulu.")
-    elif not has_algorithm:
+        return
+    if not has_algorithm:
         st.warning("Pilih minimal satu algoritma untuk dijalankan.")
-    elif naive_blocked:
+        return
+    if naive_blocked:
         st.warning(
             f"Rekursif naif dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul. "
             "Pilih batas 10, 25, atau 100, atau hapus centang Rekursif Naif."
         )
+        return
 
-    if st.button(
-        "Cari Judul Mirip",
-        type="primary",
-        key="search_run",
-        disabled=not has_query or not has_algorithm or naive_blocked,
-    ):
-        if not controls["query"]:
-            st.warning("Pilih judul acuan terlebih dahulu.")
-        else:
-            query_tokens = lc.tokenize(controls["query"])
-            progress = st.progress(0.0, text="Menghitung LCS...")
-            try:
+    cache_key = (controls["query"], tuple(selected_algos), limit)
+    if run_clicked:
+        query_tokens = lc.tokenize(controls["query"])
+        try:
+            with st.spinner("Menghitung kemiripan..."):
                 timing_rows, first_result, first_sims = _run_algorithm_comparison(
-                    query_tokens, df, limit, selected_algos, progress
+                    query_tokens, df, limit, selected_algos
                 )
-                progress.empty()
-                st.session_state["search_result"] = {
-                    "query": controls["query"],
-                    "query_tokens": query_tokens,
-                    "limit": limit,
-                    "mode": controls["mode"],
-                    "top_n": controls["top_n"],
-                    "threshold": controls["threshold"],
-                    "result": first_result,
-                    "sims": first_sims,
-                    "timing_rows": timing_rows,
-                    "algos": list(selected_algos),
-                }
-            except RuntimeError as exc:
-                progress.empty()
-                st.error(str(exc))
+        except RuntimeError as exc:
+            st.error(str(exc))
+            return
+        scan_data = {
+            "query": controls["query"],
+            "query_tokens": query_tokens,
+            "limit": limit,
+            "result": first_result,
+            "sims": first_sims,
+            "timing_rows": timing_rows,
+            "algos": list(selected_algos),
+        }
+        st.session_state["search_cache"] = {"key": cache_key, "data": scan_data}
 
-    state = st.session_state.get("search_result")
-    if state:
-        _render_results(state)
+    cached = st.session_state.get("search_cache")
+    if cached is None:
+        st.info(
+            "Tekan Mulai Pencarian untuk memindai judul dan membandingkan algoritma."
+        )
+        return
+    if cached["key"] != cache_key:
+        st.info(
+            "Pilihan pencarian sudah berubah. Tekan Mulai Pencarian untuk memperbarui hasil."
+        )
+
+    state = {
+        **cached["data"],
+        "mode": controls["mode"],
+        "top_n": controls["top_n"],
+        "threshold": controls["threshold"],
+    }
+    _render_results(state)

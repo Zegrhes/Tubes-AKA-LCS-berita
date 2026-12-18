@@ -49,3 +49,14 @@ def title_picker(label: str, key_prefix: str, df: pd.DataFrame) -> str:
         return ""
     options = filtered["title"].head(MAX_TITLE_OPTIONS).tolist()
     return st.selectbox("Pilih judul", options, key=f"{key_prefix}_pick")
+
+
+def render_empirical_section(analysis: pd.DataFrame, note: str) -> None:
+    """Tabel perbandingan hasil regresi empiris terhadap prediksi teori."""
+    st.subheader("Uji empiris terhadap teori")
+    st.caption(
+        "Eksponen dan laju pertumbuhan dihitung dengan regresi kuadrat terkecil pada data "
+        "log-log. Prediksi teori menjadi pembanding; R² menunjukkan kecocokan garis regresi."
+    )
+    st.dataframe(analysis, hide_index=True)
+    st.caption(note)
