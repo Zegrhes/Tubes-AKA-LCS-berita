@@ -3,7 +3,13 @@ import math
 import numpy as np
 import pandas as pd
 
-from lcs_app.config import ALGO_ITER, ALGO_MEMO, ALGO_SHORT
+import lcs_core as lc
+from lcs_app.config import (
+    ALGO_ITER,
+    ALGO_MEMO,
+    ALGO_SHORT,
+    NAIVE_BENCH_MAX_CALLS,
+)
 
 POWER_PREDICTION = 2.0
 LINEAR_PREDICTION = 1.0
@@ -191,3 +197,76 @@ def analyze_time_lapse_scaling(timing_rows: list[dict]) -> pd.DataFrame:
             )
         )
     return pd.DataFrame(rows)
+
+
+def recursion_call_growth(max_length: int = 10) -> pd.DataFrame:
+    """Hitung jumlah panggilan fungsi naif dan memo untuk panjang L = 1..max_length."""
+    rows = []
+    for length in range(1, max_length + 1):
+        tokens_a, tokens_b = lc.make_disjoint_tokens(length)
+        _, naive_calls = lc.lcs_recursive_naive(
+            tokens_a, tokens_b, max_calls=NAIVE_BENCH_MAX_CALLS
+        )
+        _, memo_calls = lc.lcs_recursive_memo(tokens_a, tokens_b)
+        rows.append(
+            {
+                "Panjang (L)": length,
+                "Rekursif Naif": naive_calls,
+                "Rekursif + Memo": memo_calls,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def state_visit_matrices(length: int = 6) -> tuple[np.ndarray, np.ndarray]:
+    """Matriks frekuensi kunjungan state (i, j) untuk rekursif naif dan memo."""
+    lc.make_disjoint_tokens(length)
+    naive_visits = np.zeros((length + 1, length + 1), dtype=int)
+    memo_visits = np.zeros_like(naive_visits)
+    cache: dict[tuple[int, int], int] = {}
+
+    def solve_naive(i: int, j: int) -> int:
+        naive_visits[i, j] += 1
+        if i == 0 or j == 0:
+            return 0
+        skip_a = solve_naive(i - 1, j)
+        skip_b = solve_naive(i, j - 1)
+        if skip_a >= skip_b:
+            return skip_a
+        return skip_b
+
+    def solve_memo(i: int, j: int) -> int:
+        memo_visits[i, j] += 1
+        if i == 0 or j == 0:
+            return 0
+        key = (i, j)
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+        skip_a = solve_memo(i - 1, j)
+        skip_b = solve_memo(i, j - 1)
+        result = max(skip_a, skip_b)
+        cache[key] = result
+        return result
+
+    solve_naive(length, length)
+    solve_memo(length, length)
+    return naive_visits, memo_visits
+
+
+def build_recursion_visualization(
+    max_length: int = 10, heatmap_length: int = 6
+) -> dict:
+    """Data visualisasi rekursif naif vs memo: heatmap kunjungan state dan pertumbuhan panggilan."""
+    naive_visits, memo_visits = state_visit_matrices(heatmap_length)
+    return {
+        "heatmap_length": heatmap_length,
+        "naive_visits": naive_visits,
+        "memo_visits": memo_visits,
+        "naive_total": int(naive_visits.sum()),
+        "memo_total": int(memo_visits.sum()),
+        "naive_max": int(naive_visits.max()),
+        "memo_max": int(memo_visits.max()),
+        "unique_states": int((naive_visits > 0).sum()),
+        "growth": recursion_call_growth(max_length),
+    }

@@ -3,8 +3,15 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from lcs_app.charts import make_recursion_calls_chart, make_state_visits_chart
 from lcs_app.config import PALETTE
+from lcs_app.empirical import build_recursion_visualization
 from lcs_app.theme import page_header, style_axes
+
+
+@st.cache_data(show_spinner=False)
+def _cached_recursion_visualization() -> dict:
+    return build_recursion_visualization()
 
 
 def _theta_definition_chart():
@@ -155,6 +162,28 @@ def render() -> None:
 
     st.subheader("Pertumbuhan polinomial vs eksponensial")
     _show_chart(_growth_comparison_chart())
+
+    st.subheader("Visualisasi rekursif naif vs rekursif + memo")
+    st.markdown(
+        "Kedua algoritma memakai recurrence yang sama, tetapi rekursif naif tidak menyimpan "
+        "hasil submasalah sehingga state `(i, j)` yang sama dihitung berulang kali. "
+        "Rekursif + memo menyimpan hasil setiap state di dictionary."
+    )
+    visualization = _cached_recursion_visualization()
+    _show_chart(make_state_visits_chart(visualization))
+    st.caption(
+        f"Pada L = {visualization['heatmap_length']} token saling lepas, kedua algoritma "
+        f"mengunjungi {visualization['unique_states']} state yang sama. Rekursif naif "
+        f"memanggil fungsi {visualization['naive_total']:,} kali dengan satu state dikunjungi "
+        f"hingga {visualization['naive_max']:,} kali. Rekursif + memo hanya memanggil fungsi "
+        f"{visualization['memo_total']:,} kali karena state tersimpan dipakai ulang."
+    )
+    _show_chart(make_recursion_calls_chart(visualization["growth"]))
+    st.caption(
+        "Sumbu Y memakai skala log dan data dihitung dari jumlah pemanggilan fungsi aktual "
+        "untuk L = 1 sampai 10 token. Rekursif naif naik mendekati garis lurus eksponensial, "
+        "sedangkan rekursif + memo tumbuh jauh lebih lambat mengikuti kelas Θ(n·m)."
+    )
 
     st.markdown(
         "Iteratif dan rekursif + memo berada di kelas `Θ(n·m)`. Rekursif naif hanya praktis "

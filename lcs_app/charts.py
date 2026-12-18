@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
 from lcs_app.config import ALGO_COLORS, ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, PALETTE
 from lcs_app.theme import style_axes
@@ -66,6 +67,138 @@ def make_timing_chart(rows: list[dict], title: str = "Perbandingan Running Time"
     style_axes(ax)
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
+    return fig
+
+
+def make_recursion_calls_chart(growth_df: pd.DataFrame):
+    fig, ax = _figure(9.5, 4)
+    x = growth_df["Panjang (L)"].to_numpy(dtype=float)
+    for label, column, style_key in [
+        ("Rekursif Naif", "Rekursif Naif", "Rekursif Naif"),
+        ("Rekursif + Memo", "Rekursif + Memo", "Rekursif + Memo"),
+    ]:
+        style = ALGORITHM_STYLES[style_key]
+        y = growth_df[column].to_numpy(dtype=float)
+        ax.plot(
+            x,
+            y,
+            color=style["color"],
+            marker=style["marker"],
+            linestyle=style["linestyle"],
+            markersize=5,
+            linewidth=1.9,
+            label=label,
+        )
+        ax.annotate(
+            f"{int(y[-1]):,}",
+            (x[-1], y[-1]),
+            xytext=(6, 4),
+            textcoords="offset points",
+            fontsize=8.5,
+            color=style["color"],
+        )
+    ax.set_yscale("log")
+    ax.set_xticks(x)
+    ax.set_xlim(x.min() - 0.4, x.max() + 1.0)
+    ax.set_xlabel("Panjang token tiap judul L (n = m = L)")
+    ax.set_ylabel("Jumlah pemanggilan fungsi (skala log)")
+    ax.set_title(
+        "Pertumbuhan panggilan fungsi: naif O(2^(n+m)) vs memo Θ(n·m)", loc="left"
+    )
+    ax.legend()
+    style_axes(ax)
+    fig.tight_layout()
+    return fig
+
+
+def make_state_visits_chart(visualization: dict):
+    length = visualization["heatmap_length"]
+    panels = [
+        (
+            "Rekursif Naif",
+            visualization["naive_visits"],
+            (
+                f"{visualization['naive_total']:,} panggilan, "
+                f"maks {visualization['naive_max']:,}x per state"
+            ),
+            ALGO_COLORS[ALGO_NAIVE],
+            "naive_visits",
+        ),
+        (
+            "Rekursif + Memo",
+            visualization["memo_visits"],
+            (
+                f"{visualization['memo_total']:,} panggilan, "
+                f"maks {visualization['memo_max']}x per state"
+            ),
+            ALGO_COLORS[ALGO_MEMO],
+            "memo_visits",
+        ),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.3), facecolor=PALETTE["background"])
+    for ax, (title, matrix, subtitle, color, cmap_name) in zip(
+        axes, panels, strict=True
+    ):
+        max_value = max(1, int(matrix.max()))
+        masked = np.ma.masked_where(matrix == 0, matrix)
+        cmap = LinearSegmentedColormap.from_list(
+            cmap_name, [PALETTE["background"], color]
+        )
+        cmap.set_bad(PALETTE["surface"])
+        image = ax.imshow(
+            masked,
+            origin="lower",
+            cmap=cmap,
+            norm=LogNorm(vmin=1, vmax=max_value),
+            interpolation="nearest",
+        )
+        ticks = list(range(length + 1))
+        ax.set_xticks(ticks)
+        ax.set_yticks(ticks)
+        ax.set_xlabel("Posisi token judul B (j)")
+        ax.set_ylabel("Posisi token judul A (i)")
+        ax.set_title(f"{title}\n{subtitle}", loc="left", fontsize=10)
+        for i in range(length + 1):
+            for j in range(length + 1):
+                value = int(matrix[i, j])
+                if value == 0:
+                    ax.text(
+                        j,
+                        i,
+                        "0",
+                        ha="center",
+                        va="center",
+                        fontsize=7,
+                        color=PALETTE["muted"],
+                    )
+                    continue
+                intensity = np.log(value) / np.log(max_value) if max_value > 1 else 1.0
+                ax.text(
+                    j,
+                    i,
+                    f"{value:,}",
+                    ha="center",
+                    va="center",
+                    fontsize=6.6 if value >= 1000 else 7.3,
+                    color="white" if intensity > 0.58 else PALETTE["text"],
+                )
+        style_axes(ax)
+        ax.grid(False)
+        colorbar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
+        colorbar.outline.set_visible(False)
+        colorbar.ax.tick_params(labelsize=7.5, colors=PALETTE["muted"])
+        colorbar.set_label(
+            "Kunjungan per state (log)", fontsize=8, color=PALETTE["muted"]
+        )
+    fig.suptitle(
+        f"Frekuensi kunjungan state DP untuk L = {length} token (kasus terburuk)",
+        x=0.012,
+        ha="left",
+        fontsize=11.5,
+        fontweight="semibold",
+        color=PALETTE["text"],
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     return fig
 
 
