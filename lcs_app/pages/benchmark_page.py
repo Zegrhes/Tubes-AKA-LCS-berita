@@ -6,7 +6,7 @@ import streamlit as st
 
 import lcs_core as lc
 from lcs_app.benchmark import run_length_benchmark, run_scan_benchmark
-from lcs_app.charts import make_length_bench_charts, make_scan_bench_charts
+from lcs_app.charts import make_length_chart, make_scan_chart
 from lcs_app.components import title_picker
 from lcs_app.config import (
     BENCH_LEN_PATH,
@@ -16,6 +16,17 @@ from lcs_app.config import (
 )
 from lcs_app.data import parse_sizes, save_csv
 from lcs_app.theme import page_header
+
+LENGTH_SCALES = {
+    "Linear": "linear",
+    "Log": "log",
+    "Log-Log + Teori": "loglog",
+}
+SCAN_SCALES = {
+    "Linear": "linear",
+    "Log": "log",
+    "Log-Log": "loglog",
+}
 
 
 def _load_benchmark(session_key: str, path: str):
@@ -39,6 +50,27 @@ def _download_benchmark_button(
     )
 
 
+def _format_length_table(bench_df: pd.DataFrame) -> pd.DataFrame:
+    display = bench_df.copy()
+    display["Rekursif Naif (ms)"] = display["Rekursif Naif (ms)"].map(
+        lambda value: "—" if pd.isna(value) else f"{value:,.2f}"
+    )
+    display["Panggilan Naif"] = display["Panggilan Naif"].map(
+        lambda value: "—" if pd.isna(value) else f"{int(value):,}"
+    )
+    return display
+
+
+def _render_scale_selector(options: list[str], key: str) -> str:
+    return st.radio(
+        "Skala grafik",
+        options,
+        index=len(options) - 1,
+        horizontal=True,
+        key=key,
+    )
+
+
 def _render_length_tab() -> None:
     st.markdown(
         "Dua string sintetis dibuat dengan token yang **saling lepas** (tidak ada token sama), "
@@ -52,8 +84,7 @@ def _render_length_tab() -> None:
     )
     st.caption(
         f"Rekursif naif hanya dijalankan untuk panjang ≤ {NAIVE_BENCH_MAX_LEN} token "
-        f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan); ukuran lebih besar ditandai timeout/dilewati. "
-        "Ini memperlihatkan ledakan eksponensial rekursif naif."
+        f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan); ukuran lebih besar ditandai timeout/dilewati."
     )
     if st.button("Jalankan Benchmark Panjang", type="primary", key="bench_len_run"):
         sizes = parse_sizes(sizes_text)
@@ -71,8 +102,9 @@ def _render_length_tab() -> None:
         return
 
     st.caption(f"Menampilkan hasil benchmark dari {source}.")
-    st.dataframe(bench_df, hide_index=True)
-    fig = make_length_bench_charts(bench_df)
+    st.dataframe(_format_length_table(bench_df), hide_index=True)
+    scale_label = _render_scale_selector(list(LENGTH_SCALES), "bench_len_scale")
+    fig = make_length_chart(bench_df, LENGTH_SCALES[scale_label])
     st.pyplot(fig)
     plt.close(fig)
     _download_benchmark_button(
@@ -82,10 +114,9 @@ def _render_length_tab() -> None:
         "bench_len_download",
     )
     st.markdown(
-        "**Analisis.** Iteratif dan rekursif + memoization tumbuh mengikuti kurva "
-        "polinomial `Θ(n·m)`; pada grafik log-log terlihat sejajar dengan garis `c·n²`. "
-        "Rekursif naif meledak secara eksponensial `O(2^(n+m))` sehingga tidak layak "
-        "untuk input besar."
+        "**Analisis.** Iteratif dan rekursif + memoization mengikuti kurva polinomial `Θ(n·m)`; "
+        "pada log-log terlihat sejajar dengan garis `c·n²`. Rekursif naif meledak secara "
+        "eksponensial `O(2^(n+m))` sehingga tidak layak untuk input besar."
     )
 
 
@@ -126,7 +157,8 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
 
     st.caption(f"Menampilkan hasil benchmark dari {source}.")
     st.dataframe(scan_df, hide_index=True)
-    fig = make_scan_bench_charts(scan_df)
+    scale_label = _render_scale_selector(list(SCAN_SCALES), "bench_scan_scale")
+    fig = make_scan_chart(scan_df, SCAN_SCALES[scale_label])
     st.pyplot(fig)
     plt.close(fig)
     _download_benchmark_button(
@@ -136,10 +168,10 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
         "bench_scan_download",
     )
     st.markdown(
-        "**Analisis.** Kedua algoritma tumbuh **linear terhadap N** (garis lurus pada "
-        "skala log-log). Rekursif + memoization memiliki konstanta lebih besar karena "
-        "overhead pemanggilan fungsi dan dictionary memo, tetapi kelas kompleksitasnya "
-        "sama, yaitu `Θ(N · n · m)` untuk total pemindaian."
+        "**Analisis.** Kedua algoritma tumbuh **linear terhadap N** (garis lurus pada skala "
+        "log-log). Rekursif + memoization memiliki konstanta lebih besar karena overhead "
+        "pemanggilan fungsi dan dictionary memo, tetapi kelas kompleksitasnya sama, yaitu "
+        "`Θ(N · n · m)` untuk total pemindaian."
     )
 
 

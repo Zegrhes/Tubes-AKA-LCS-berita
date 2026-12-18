@@ -3,18 +3,22 @@ import pandas as pd
 import streamlit as st
 
 import lcs_core as lc
-from lcs_app.charts import make_time_lapse_chart, make_timing_bar_chart
+from lcs_app.charts import make_time_lapse_chart, make_timing_chart
 from lcs_app.components import title_picker
 from lcs_app.config import (
     ALGO_ITER,
     ALGO_MEMO,
     ALGO_NAIVE,
-    ALGOS,
+    ALGO_SHORT,
     NAIVE_SEARCH_MAX_LIMIT,
     PALETTE,
 )
 from lcs_app.search import run_search
 from lcs_app.theme import page_header, style_axes
+
+LIMIT_OPTIONS = [10, 25, 100, 1000, 5000, 10000, 50000, "Semua"]
+DEFAULT_LIMIT_INDEX = 5
+DISPLAY_ROW_LIMIT = 500
 
 
 def _run_algorithm_comparison(
@@ -73,25 +77,64 @@ def _select_results(
 
 def _render_similarity_histogram(state: dict) -> None:
     with st.expander("Distribusi similarity pada judul yang dipindai"):
-        fig, ax = plt.subplots(figsize=(8, 3.2), facecolor=PALETTE["paper"])
+        fig, ax = plt.subplots(figsize=(8.5, 3.3), facecolor=PALETTE["background"])
         ax.hist(
-            state["sims"], bins=20, color=PALETTE["teal"], edgecolor=PALETTE["paper"]
+            state["sims"],
+            bins=20,
+            range=(0, 1),
+            color=PALETTE["teal"],
+            edgecolor=PALETTE["background"],
         )
         if state["mode"] == "Threshold":
             ax.axvline(
                 state["threshold"],
-                color=PALETTE["rust"],
+                color=PALETTE["amber"],
                 linestyle="--",
                 label=f"Threshold {state['threshold']:.2f}",
             )
             ax.legend()
+        ax.set_xlim(0, 1)
         ax.set_xlabel("Similarity")
         ax.set_ylabel("Frekuensi")
-        ax.set_title(f"Distribusi similarity terhadap {state['limit']:,} judul")
+        ax.set_title(
+            f"Distribusi similarity terhadap {state['limit']:,} judul", loc="left"
+        )
         style_axes(ax)
         fig.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
+
+
+def _render_result_table(shown: pd.DataFrame) -> None:
+    if shown.empty:
+        st.info(
+            "Tidak ada judul yang melewati ambang similarity. "
+            "Coba turunkan slider threshold atau perbesar batas judul yang dipindai."
+        )
+        return
+
+    display = shown.copy()
+    display["Similarity"] = (display["Similarity"] * 100).round(1)
+    if len(display) > DISPLAY_ROW_LIMIT:
+        st.caption(
+            f"Menampilkan {DISPLAY_ROW_LIMIT} dari {len(display):,} hasil; unduh CSV untuk semua hasil."
+        )
+        display = display.head(DISPLAY_ROW_LIMIT)
+
+    st.dataframe(
+        display,
+        hide_index=True,
+        column_config={
+            "Rank": st.column_config.NumberColumn("Rank", width="small"),
+            "LCS": st.column_config.NumberColumn("LCS", width="small"),
+            "Similarity": st.column_config.ProgressColumn(
+                "Similarity",
+                min_value=0,
+                max_value=100,
+                format="%.1f%%",
+            ),
+        },
+    )
 
 
 def _render_results(state: dict) -> None:
@@ -105,7 +148,7 @@ def _render_results(state: dict) -> None:
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Judul dipindai", f"{state['limit']:,}")
     m2.metric("Jumlah hasil", f"{len(shown):,}")
-    m3.metric("Algoritma tercepat", fastest_row["Algoritma"])
+    m3.metric("Algoritma tercepat", ALGO_SHORT[fastest_row["Algoritma"]])
     m4.metric("Waktu tercepat", f"{fastest_row['_time_ms']:.2f} ms")
 
     st.markdown(
@@ -127,7 +170,7 @@ def _render_results(state: dict) -> None:
     )
     st.dataframe(timing_display, hide_index=True)
 
-    fig = make_timing_bar_chart(
+    fig = make_timing_chart(
         [{"algo": row["Algoritma"], "time_ms": row["_time_ms"]} for row in timing_rows],
         title="Total Waktu Pencarian per Algoritma",
     )
@@ -144,62 +187,61 @@ def _render_results(state: dict) -> None:
     plt.close(fig)
 
     st.subheader("Hasil pencarian")
-    display = shown.copy()
-    display["Similarity"] = display["Similarity"].map(lambda value: f"{value:.2%}")
-    if len(display) > 500:
-        st.caption(
-            f"Menampilkan 500 dari {len(display):,} hasil; unduh CSV untuk semua hasil."
-        )
-        display = display.head(500)
-    st.dataframe(display, hide_index=True)
+    _render_result_table(shown)
 
-    csv_bytes = shown.to_csv(index=False).encode("utf-8")
-    st.download_button(
-        "Unduh hasil CSV",
-        data=csv_bytes,
-        file_name="hasil_pencarian_lcs.csv",
-        mime="text/csv",
-        key="search_download",
-    )
+    if not shown.empty:
+        csv_bytes = shown.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "Unduh hasil CSV",
+            data=csv_bytes,
+            file_name="hasil_pencarian_lcs.csv",
+            mime="text/csv",
+            key="search_download",
+        )
+
     _render_similarity_histogram(state)
 
 
-def render(df: pd.DataFrame) -> None:
-    page_header(
-        "Demo 2 · Pencarian Kemiripan",
-        "Cari Judul Mirip",
-        "Pilih satu judul acuan, cari judul yang mirip memakai LCS, dan bandingkan "
-        "beberapa algoritma sekaligus pada batas jumlah judul yang kamu tentukan.",
-    )
-
+def _render_controls(df: pd.DataFrame) -> dict:
     query = title_picker("Judul acuan", "search", df)
 
     st.markdown(
         '<div class="field-label">Algoritma yang dibandingkan</div>',
         unsafe_allow_html=True,
     )
-    selected_algos = st.multiselect(
-        "Algoritma",
-        ALGOS,
-        default=[ALGO_ITER, ALGO_MEMO],
-        key="search_algos",
-        label_visibility="collapsed",
-        help="Bisa pilih lebih dari satu. Semua algoritma menghasilkan LCS yang sama; "
-        "tabel dan grafik membandingkan waktu eksekusinya.",
+    algorithm_columns = st.columns(3)
+    use_iterative = algorithm_columns[0].checkbox(
+        ALGO_ITER, value=True, key="search_use_iter"
     )
-    if ALGO_NAIVE in selected_algos:
+    use_memo = algorithm_columns[1].checkbox(
+        ALGO_MEMO, value=True, key="search_use_memo"
+    )
+    use_naive = algorithm_columns[2].checkbox(
+        ALGO_NAIVE, value=False, key="search_use_naive"
+    )
+    selected_algos = [
+        algo
+        for algo, enabled in [
+            (ALGO_ITER, use_iterative),
+            (ALGO_MEMO, use_memo),
+            (ALGO_NAIVE, use_naive),
+        ]
+        if enabled
+    ]
+    if use_naive:
         st.caption(
-            "Rekursif naif berjalan eksponensial: 100 judul dengan acuan ±9 token bisa memakan "
-            "±8 detik. Di halaman ini rekursif naif dibatasi maksimal 100 judul."
+            "Rekursif naif tumbuh eksponensial (100 judul acuan ±9 token bisa ±8 detik), "
+            f"sehingga dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul."
         )
 
     c1, c2, c3 = st.columns(3)
-    mode = c1.radio("Mode hasil", ["Top-N", "Threshold"], key="search_mode")
-    limit_options = [10, 25, 100, 1000, 5000, 10000, 50000, "Semua"]
+    mode = c1.radio(
+        "Mode hasil", ["Top-N", "Threshold"], horizontal=True, key="search_mode"
+    )
     limit_choice = c2.selectbox(
         "Batas judul dipindai",
-        limit_options,
-        index=5,
+        LIMIT_OPTIONS,
+        index=DEFAULT_LIMIT_INDEX,
         key="search_limit",
         help="Jumlah judul dari dataset yang dipindai, mulai dari baris pertama.",
     )
@@ -213,20 +255,51 @@ def render(df: pd.DataFrame) -> None:
         )
 
     limit = len(df) if limit_choice == "Semua" else int(limit_choice)
+    return {
+        "query": query,
+        "selected_algos": selected_algos,
+        "mode": mode,
+        "limit": limit,
+        "top_n": top_n,
+        "threshold": threshold,
+    }
 
-    if st.button("Cari Judul Mirip", type="primary", key="search_run"):
-        if not query:
+
+def render(df: pd.DataFrame) -> None:
+    page_header(
+        "Demo 2 · Pencarian Kemiripan",
+        "Cari Judul Mirip",
+        "Pilih satu judul acuan, cari judul yang mirip memakai LCS, dan bandingkan "
+        "beberapa algoritma sekaligus pada batas jumlah judul yang kamu tentukan.",
+    )
+
+    controls = _render_controls(df)
+    selected_algos = controls["selected_algos"]
+    limit = controls["limit"]
+    has_algorithm = bool(selected_algos)
+    has_query = bool(controls["query"])
+    naive_blocked = ALGO_NAIVE in selected_algos and limit > NAIVE_SEARCH_MAX_LIMIT
+
+    if not has_query:
+        st.warning("Pilih judul acuan terlebih dahulu.")
+    elif not has_algorithm:
+        st.warning("Pilih minimal satu algoritma untuk dijalankan.")
+    elif naive_blocked:
+        st.warning(
+            f"Rekursif naif dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul. "
+            "Kurangi batas judul menjadi 10, 25, atau 100, atau hapus centang Rekursif Naif."
+        )
+
+    if st.button(
+        "Cari Judul Mirip",
+        type="primary",
+        key="search_run",
+        disabled=not has_query or not has_algorithm or naive_blocked,
+    ):
+        if not controls["query"]:
             st.warning("Pilih judul acuan terlebih dahulu.")
-        elif not selected_algos:
-            st.warning("Pilih minimal satu algoritma.")
-        elif ALGO_NAIVE in selected_algos and limit > NAIVE_SEARCH_MAX_LIMIT:
-            st.error(
-                f"Rekursif naif dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul karena "
-                "kompleksitasnya eksponensial. Kurangi batas judul atau hapus Rekursif Naif "
-                "dari pilihan algoritma."
-            )
         else:
-            query_tokens = lc.tokenize(query)
+            query_tokens = lc.tokenize(controls["query"])
             progress = st.progress(0.0, text="Menghitung LCS...")
             try:
                 timing_rows, first_result, first_sims = _run_algorithm_comparison(
@@ -234,12 +307,12 @@ def render(df: pd.DataFrame) -> None:
                 )
                 progress.empty()
                 st.session_state["search_result"] = {
-                    "query": query,
+                    "query": controls["query"],
                     "query_tokens": query_tokens,
                     "limit": limit,
-                    "mode": mode,
-                    "top_n": top_n,
-                    "threshold": threshold,
+                    "mode": controls["mode"],
+                    "top_n": controls["top_n"],
+                    "threshold": controls["threshold"],
                     "result": first_result,
                     "sims": first_sims,
                     "timing_rows": timing_rows,

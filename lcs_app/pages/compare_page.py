@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 import lcs_core as lc
-from lcs_app.charts import make_timing_bar_chart
+from lcs_app.charts import make_timing_chart
 from lcs_app.components import title_picker
 from lcs_app.config import ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, NAIVE_MAX_CALLS
 from lcs_app.theme import page_header
@@ -90,52 +90,54 @@ def _render_result(result: dict) -> None:
         st.markdown(f"**{result['title_b']}**")
         st.code(" · ".join(tok_b), language=None)
 
-    m1, m2, m3, m4 = st.columns(4)
+    m1, m2, m3 = st.columns(3)
     m1.metric("Panjang LCS", lcs_len)
     m2.metric("Similarity", f"{sim:.2%}")
     m3.metric("Token judul 1 / 2", f"{len(tok_a)} / {len(tok_b)}")
-    m4.metric("Subsequence", " ".join(result["sequence"]) or "—")
 
     rows = result["rows"]
-    table = pd.DataFrame(
-        [
-            {
-                "Algoritma": row["algo"],
-                "Waktu (ms)": None
-                if row["time_ms"] is None
-                else round(row["time_ms"], 4),
-                "Panjang LCS": row["length"],
-                "Pemanggilan / operasi": row["calls"],
-                "Status": row["status"],
-            }
-            for row in rows
-        ]
-    )
-    st.dataframe(table, hide_index=True)
+    timing_tab, detail_tab = st.tabs(["Running Time", "Tabel DP & Subsequence"])
+    with timing_tab:
+        table = pd.DataFrame(
+            [
+                {
+                    "Algoritma": row["algo"],
+                    "Waktu (ms)": None
+                    if row["time_ms"] is None
+                    else round(row["time_ms"], 4),
+                    "Panjang LCS": row["length"],
+                    "Pemanggilan / operasi": row["calls"],
+                    "Status": row["status"],
+                }
+                for row in rows
+            ]
+        )
+        st.dataframe(table, hide_index=True)
 
-    if any(row["time_ms"] is not None for row in rows):
-        fig = make_timing_bar_chart(rows)
-        st.pyplot(fig)
-        plt.close(fig)
+        if any(row["time_ms"] is not None for row in rows):
+            fig = make_timing_chart(rows)
+            st.pyplot(fig)
+            plt.close(fig)
 
-    st.markdown(
-        "**Cara baca.** Iteratif memakai DP bottom-up `O(n·m)`. Rekursif naif menjelajahi ulang "
-        "submasalah yang sama sehingga bisa eksponensial. Rekursif + memoization menyimpan hasil "
-        "submasalah agar tetap `Θ(n·m)` dengan pendekatan top-down."
-    )
+        st.markdown(
+            "**Cara baca.** Iteratif memakai DP bottom-up `O(n·m)`. Rekursif naif menjelajahi ulang "
+            "submasalah yang sama sehingga bisa eksponensial. Rekursif + memoization menyimpan hasil "
+            "submasalah agar tetap `Θ(n·m)` dengan pendekatan top-down."
+        )
 
-    with st.expander("Tabel DP dan traceback subsequence"):
+    with detail_tab:
+        st.markdown(
+            f"**Subsequence LCS ({lcs_len} token):** "
+            f"`{' '.join(result['sequence']) or '(kosong)'}`"
+        )
         if len(tok_a) * len(tok_b) <= 5000:
             dp = result["dp"]
             row_labels = ["∅"] + [f"{i}·{tok}" for i, tok in enumerate(tok_a, start=1)]
             col_labels = ["∅"] + [f"{j}·{tok}" for j, tok in enumerate(tok_b, start=1)]
             dp_df = pd.DataFrame(dp, index=row_labels, columns=col_labels)
-            st.dataframe(dp_df, height=min(600, 40 + 35 * len(dp_df)))
+            st.dataframe(dp_df, height=min(600, 45 + 35 * len(dp_df)))
         else:
             st.info("Tabel DP terlalu besar untuk ditampilkan.")
-        st.markdown(
-            f"**Subsequence LCS:** `{' '.join(result['sequence']) or '(kosong)'}`"
-        )
 
 
 def render(df: pd.DataFrame) -> None:

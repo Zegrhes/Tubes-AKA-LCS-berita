@@ -8,17 +8,23 @@ from lcs_app.config import BASE_DIR, PALETTE
 plt.rcParams.update(
     {
         "font.family": "sans-serif",
-        "font.size": 9.5,
-        "axes.titlesize": 11,
+        "font.size": 10,
+        "axes.titlesize": 11.5,
         "axes.titleweight": "semibold",
-        "axes.labelsize": 9.5,
-        "legend.fontsize": 8.5,
-        "figure.facecolor": PALETTE["paper"],
-        "axes.facecolor": PALETTE["paper"],
-        "text.color": PALETTE["ink"],
+        "axes.labelsize": 10,
+        "legend.fontsize": 8.8,
+        "figure.facecolor": PALETTE["background"],
+        "axes.facecolor": PALETTE["background"],
+        "savefig.facecolor": PALETTE["background"],
+        "text.color": PALETTE["text"],
         "axes.labelcolor": PALETTE["muted"],
+        "axes.titlecolor": PALETTE["text"],
         "xtick.color": PALETTE["muted"],
         "ytick.color": PALETTE["muted"],
+        "axes.edgecolor": PALETTE["grid"],
+        "grid.color": PALETTE["grid"],
+        "legend.facecolor": PALETTE["surface"],
+        "legend.edgecolor": PALETTE["grid"],
     }
 )
 
@@ -38,7 +44,7 @@ def page_header(kicker: str, title: str, lede: str = "") -> None:
 
 
 def style_axes(ax) -> None:
-    ax.set_facecolor(PALETTE["paper"])
+    ax.set_facecolor(PALETTE["background"])
     ax.grid(True, color=PALETTE["grid"], linewidth=0.7, alpha=0.9)
     ax.set_axisbelow(True)
     for spine in ("top", "right"):
@@ -48,7 +54,7 @@ def style_axes(ax) -> None:
     ax.tick_params(colors=PALETTE["muted"], labelsize=8.5)
     if ax.get_legend() is not None:
         frame = ax.get_legend().get_frame()
-        frame.set_facecolor(PALETTE["paper"])
+        frame.set_facecolor(PALETTE["surface"])
         frame.set_edgecolor(PALETTE["grid"])
         for text in ax.get_legend().get_texts():
-            text.set_color(PALETTE["ink"])
+            text.set_color(PALETTE["text"])

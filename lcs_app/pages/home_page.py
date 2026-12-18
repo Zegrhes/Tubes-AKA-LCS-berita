@@ -30,11 +30,22 @@ def render(df: pd.DataFrame) -> None:
     with col_left:
         st.subheader("Distribusi kategori")
         counts = df["category"].value_counts().sort_values()
-        fig, ax = plt.subplots(figsize=(7, 4), facecolor=PALETTE["paper"])
-        ax.barh(counts.index, counts.values, color=PALETTE["teal"], height=0.62)
+        fig, ax = plt.subplots(figsize=(7, 4), facecolor=PALETTE["background"])
+        bars = ax.barh(counts.index, counts.values, color=PALETTE["teal"], height=0.6)
+        ax.set_xlim(0, counts.max() * 1.16)
+        for bar, value in zip(bars, counts.values):
+            ax.text(
+                value + counts.max() * 0.015,
+                bar.get_y() + bar.get_height() / 2,
+                f"{value:,}",
+                va="center",
+                fontsize=8,
+                color=PALETTE["muted"],
+            )
         ax.set_xlabel("Jumlah judul")
-        ax.set_title("Jumlah judul berita per kategori")
+        ax.set_title("Jumlah judul berita per kategori", loc="left")
         style_axes(ax)
+        ax.grid(axis="y", visible=False)
         fig.tight_layout()
         st.pyplot(fig)
         plt.close(fig)

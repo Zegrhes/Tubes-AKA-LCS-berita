@@ -11,6 +11,11 @@ ALGO_ITER = "Iteratif (Bottom-Up DP)"
 ALGO_MEMO = "Rekursif + Memoization"
 ALGO_NAIVE = "Rekursif Naif"
 ALGOS = [ALGO_ITER, ALGO_MEMO, ALGO_NAIVE]
+ALGO_SHORT = {
+    ALGO_ITER: "Iteratif",
+    ALGO_MEMO: "Rekursif + Memo",
+    ALGO_NAIVE: "Rekursif Naif",
+}
 
 NAIVE_MAX_CALLS = 3_000_000
 NAIVE_SEARCH_MAX_LIMIT = 100
@@ -19,18 +24,19 @@ NAIVE_BENCH_MAX_LEN = 11
 NAIVE_BENCH_MAX_CALLS = 4_000_000
 
 PALETTE = {
-    "paper": "#F7F4ED",
-    "ink": "#1C1F1E",
-    "muted": "#6B665C",
-    "grid": "#D8D1C3",
-    "teal": "#145C53",
-    "rust": "#B5653B",
-    "slate": "#4B5D67",
-    "gold": "#94742C",
+    "background": "#0F1412",
+    "surface": "#171D1B",
+    "text": "#E9E5DA",
+    "muted": "#9B9589",
+    "grid": "#2B3531",
+    "teal": "#5DB7A6",
+    "amber": "#E0A458",
+    "coral": "#D97A6C",
+    "blue": "#7FA8C9",
 }
 
 ALGO_COLORS = {
     ALGO_ITER: PALETTE["teal"],
-    ALGO_MEMO: PALETTE["rust"],
-    ALGO_NAIVE: PALETTE["slate"],
+    ALGO_MEMO: PALETTE["amber"],
+    ALGO_NAIVE: PALETTE["coral"],
 }

@@ -90,11 +90,13 @@ Tanpa `results/lcs_results.json`, halaman **Eksplorasi Dataset** tetap berjalan 
 ## Halaman Demo
 
 1. **Beranda** — ringkasan dataset, alur demo, dan peta ketentuan aplikasi.
-2. **Bandingkan Dua Judul** — bandingkan LCS iteratif, rekursif naif, dan rekursif + memoization sekaligus (tabel running time, tabel DP, subsequence, similarity).
-3. **Cari Judul Mirip** — cari Top-N atau threshold similarity dengan beberapa algoritma sekaligus, batas judul dipindai, grafik time lapse, dan unduh CSV.
-4. **Benchmark & Grafik** — input size berupa panjang token judul atau jumlah judul dipindai; grafik linear, log, log-log + overlay teori.
-5. **Teori Kompleksitas** — tabel kelas kompleksitas dan grafik Big-O / Θ / Ω.
+2. **Bandingkan Dua Judul** — bandingkan LCS iteratif, rekursif naif, dan rekursif + memoization sekaligus; hasil dipisah dalam tab **Running Time** (tabel + grafik dot-log) dan **Tabel DP & Subsequence**.
+3. **Cari Judul Mirip** — checkbox untuk tiap algoritma (bisa lebih dari satu), mode Top-N atau Threshold, batas judul dipindai, grafik time lapse, tabel hasil dengan bar similarity, dan unduh CSV.
+4. **Benchmark & Grafik** — input size berupa panjang token judul atau jumlah judul dipindai; tabel running time + pemilih skala grafik (Linear / Log / Log-Log + teori).
+5. **Teori Kompleksitas** — tabel kelas kompleksitas ringkas dan grafik Big-O / Θ / Ω.
 6. **Eksplorasi Dataset** — distribusi data dan hasil eksperimen notebook.
+
+Tema antarmuka memakai mode gelap editorial (latar hijau-arang, teks krem, aksen teal/amber) yang diatur di `.streamlit/config.toml` dan `assets/style.css`; warna grafik mengikuti `lcs_app/config.py`.
 
 ## Catatan Rekursif Naif
 

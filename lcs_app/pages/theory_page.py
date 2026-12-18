@@ -13,13 +13,13 @@ def _theta_definition_chart():
     lower = n**2
     upper = 6 * n**2
 
-    fig, ax = plt.subplots(figsize=(8, 4), facecolor=PALETTE["paper"])
+    fig, ax = plt.subplots(figsize=(8, 4), facecolor=PALETTE["background"])
     ax.plot(
         n,
         upper,
         "--",
         label="c₂·g(n) = 6n²  (batas atas → O)",
-        color=PALETTE["rust"],
+        color=PALETTE["amber"],
     )
     ax.plot(
         n,
@@ -34,9 +34,9 @@ def _theta_definition_chart():
         lower,
         "--",
         label="c₁·g(n) = n²  (batas bawah → Ω)",
-        color=PALETTE["slate"],
+        color=PALETTE["blue"],
     )
-    ax.fill_between(n, lower, upper, color=PALETTE["gold"], alpha=0.12)
+    ax.fill_between(n, lower, upper, color=PALETTE["teal"], alpha=0.14)
     ax.set_xlabel("n")
     ax.set_ylabel("Operasi / waktu")
     ax.set_title("n² ≤ 3n² + 2n + 1 ≤ 6n² untuk n ≥ 1  ⇒  T(n) = Θ(n²)")
@@ -53,7 +53,7 @@ def _growth_comparison_chart():
     polynomial_norm = polynomial / polynomial[9]
     exponential_norm = exponential / exponential[9]
 
-    fig, ax = plt.subplots(figsize=(8, 4), facecolor=PALETTE["paper"])
+    fig, ax = plt.subplots(figsize=(8, 4), facecolor=PALETTE["background"])
     ax.semilogy(
         length,
         polynomial_norm,
@@ -68,7 +68,7 @@ def _growth_comparison_chart():
         marker="^",
         markersize=4,
         label="Rekursif naif: O(2^(n+m)) ≈ 4^L",
-        color=PALETTE["rust"],
+        color=PALETTE["amber"],
     )
     ax.set_xlabel("Panjang token L (dengan n = m = L)")
     ax.set_ylabel("Nilai relatif (skala log)")
@@ -83,34 +83,34 @@ def _complexity_table() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
-                "Algoritma": "Iteratif (Bottom-Up DP)",
-                "Best Case": "Θ(n·m)",
-                "Average Case": "Θ(n·m)",
-                "Worst Case": "Θ(n·m)",
+                "Algoritma": "Iteratif (DP bottom-up)",
+                "Best": "Θ(n·m)",
+                "Average": "Θ(n·m)",
+                "Worst": "Θ(n·m)",
                 "Big-O": "O(n·m)",
-                "Big-Theta": "Θ(n·m)",
-                "Big-Omega": "Ω(n·m)",
-                "Spasi": "Θ(n·m) tabel penuh; Θ(min(n,m)) rolling row",
+                "Θ": "Θ(n·m)",
+                "Ω": "Ω(n·m)",
+                "Spasi": "Θ(n·m) tabel; Θ(min(n,m)) rolling",
             },
             {
-                "Algoritma": "Rekursif Naif",
-                "Best Case": "Ω(min(n,m)) semua token cocok",
-                "Average Case": "eksponensial",
-                "Worst Case": "O(2^(n+m)) / Θ(C(n+m, n))",
+                "Algoritma": "Rekursif naif",
+                "Best": "Ω(min(n,m))",
+                "Average": "eksponensial",
+                "Worst": "O(2^(n+m))",
                 "Big-O": "O(2^(n+m))",
-                "Big-Theta": "Θ(2^(n+m)/√(n+m)) kasus terburuk",
-                "Big-Omega": "Ω(min(n,m)) kasus terbaik",
+                "Θ": "Θ(2^(n+m)/√(n+m))",
+                "Ω": "Ω(min(n,m))",
                 "Spasi": "Θ(n+m) call stack",
             },
             {
-                "Algoritma": "Rekursif + Memoization",
-                "Best Case": "Θ(n·m) (hingga n·m state)",
-                "Average Case": "Θ(n·m)",
-                "Worst Case": "Θ(n·m)",
+                "Algoritma": "Rekursif + memo",
+                "Best": "Θ(n·m)",
+                "Average": "Θ(n·m)",
+                "Worst": "Θ(n·m)",
                 "Big-O": "O(n·m)",
-                "Big-Theta": "Θ(n·m)",
-                "Big-Omega": "Ω(n·m)",
-                "Spasi": "Θ(n·m) memo + Θ(n+m) call stack",
+                "Θ": "Θ(n·m)",
+                "Ω": "Ω(n·m)",
+                "Spasi": "Θ(n·m) memo + Θ(n+m) stack",
             },
         ]
     )
@@ -139,6 +139,10 @@ def render() -> None:
         """
     )
     st.dataframe(_complexity_table(), hide_index=True)
+    st.caption(
+        "Rekursif naif: kasus terbaik terjadi saat semua token cocok berurutan; "
+        "kasus terburuk saat token selalu berbeda sehingga pohon rekursi bercabang dua."
+    )
     st.markdown(
         """
         **Recurrence rekursif naif (kasus terburuk, token selalu berbeda):**

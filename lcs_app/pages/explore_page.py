@@ -1,3 +1,4 @@
+import html
 import json
 import os
 
@@ -25,16 +26,16 @@ def render(df: pd.DataFrame) -> None:
     col1, col2 = st.columns(2, gap="large")
     with col1:
         st.subheader("Distribusi panjang token judul")
-        fig, ax = plt.subplots(figsize=(7, 4), facecolor=PALETTE["paper"])
+        fig, ax = plt.subplots(figsize=(7, 4), facecolor=PALETTE["background"])
         ax.hist(
             df["token_count"],
             bins=30,
             color=PALETTE["teal"],
-            edgecolor=PALETTE["paper"],
+            edgecolor=PALETTE["background"],
         )
         ax.set_xlabel("Jumlah token")
         ax.set_ylabel("Jumlah judul")
-        ax.set_title("Sebaran panjang judul setelah tokenisasi")
+        ax.set_title("Sebaran panjang judul setelah tokenisasi", loc="left")
         style_axes(ax)
         fig.tight_layout()
         st.pyplot(fig)
@@ -42,9 +43,16 @@ def render(df: pd.DataFrame) -> None:
 
     with col2:
         st.subheader("Contoh judul per kategori")
-        sample = df.groupby("category")["title"].first().reset_index()
-        sample.columns = ["Kategori", "Contoh Judul"]
-        st.dataframe(sample, hide_index=True)
+        samples = df.groupby("category")["title"].first().reset_index()
+        rows_html = "".join(
+            f'<div class="example-row"><span class="example-cat">'
+            f"{html.escape(str(row['category']))}</span>"
+            f'<span class="example-title">{html.escape(str(row["title"]))}</span></div>'
+            for _, row in samples.iterrows()
+        )
+        st.markdown(
+            f'<div class="example-list">{rows_html}</div>', unsafe_allow_html=True
+        )
 
     st.markdown("---")
     st.subheader("Hasil eksperimen notebook")
