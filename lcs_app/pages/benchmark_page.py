@@ -15,6 +15,7 @@ from lcs_app.config import (
     NAIVE_BENCH_MAX_LEN,
 )
 from lcs_app.data import parse_sizes, save_csv
+from lcs_app.empirical import analyze_length_scaling, analyze_scan_scaling
 from lcs_app.theme import page_header
 
 LENGTH_SCALES = {
@@ -71,6 +72,16 @@ def _render_scale_selector(options: list[str], key: str) -> str:
     )
 
 
+def _render_empirical_section(analysis: pd.DataFrame, note: str) -> None:
+    st.subheader("Uji empiris terhadap teori")
+    st.caption(
+        "Eksponen dan laju pertumbuhan dihitung dengan regresi kuadrat terkecil pada data "
+        "log-log. Prediksi teori menjadi pembanding; R² menunjukkan kecocokan garis regresi."
+    )
+    st.dataframe(analysis, hide_index=True)
+    st.caption(note)
+
+
 def _render_length_tab() -> None:
     st.markdown(
         "Dua string sintetis tanpa token yang sama dipakai agar rekursif naif selalu berada "
@@ -115,6 +126,11 @@ def _render_length_tab() -> None:
     st.markdown(
         "Iteratif dan rekursif + memo mengikuti pertumbuhan polinomial `Θ(n·m)`. Rekursif naif "
         "meledak secara eksponensial `O(2^(n+m))`, sehingga tidak layak untuk input besar."
+    )
+    _render_empirical_section(
+        analyze_length_scaling(bench_df),
+        "Baris waktu rekursif naif dapat menyimpang karena noise dan jumlah titik yang sedikit; "
+        "baris panggilan memakai jumlah pemanggilan fungsi yang deterministik.",
     )
 
 
@@ -169,6 +185,10 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
         "Kedua algoritma tumbuh linear terhadap `N`. Rekursif + memo memiliki konstanta lebih "
         "besar karena overhead pemanggilan fungsi dan dictionary, tetapi kelas kompleksitas totalnya "
         "tetap `Θ(N · n · m)`."
+    )
+    _render_empirical_section(
+        analyze_scan_scaling(scan_df),
+        "Eksponen mendekati 1 berarti total waktu tumbuh linear terhadap jumlah judul yang dipindai.",
     )
 
 

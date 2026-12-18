@@ -160,3 +160,7 @@ def render() -> None:
         "Iteratif dan rekursif + memo berada di kelas `Θ(n·m)`. Rekursif naif hanya praktis "
         "untuk input sangat kecil karena pertumbuhannya `O(2^(n+m))`."
     )
+    st.caption(
+        "Perhitungan regresi untuk mencocokkan data benchmark dengan prediksi teori ini "
+        "tersedia di halaman Benchmark & Grafik (bagian Uji empiris terhadap teori)."
+    )

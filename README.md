@@ -44,6 +44,7 @@ Tubes-AKA-LCS-berita/
 │   ├── charts.py                  # Semua pembuat grafik Matplotlib
 │   ├── search.py                  # Pencarian judul mirip + checkpoint waktu
 │   ├── benchmark.py               # Benchmark panjang string dan pemindaian
+│   ├── empirical.py               # Regresi log-log dan perbandingan empiris vs teori
 │   └── pages/
 │       ├── home_page.py           # Beranda
 │       ├── compare_page.py        # Bandingkan Dua Judul
@@ -84,7 +85,7 @@ Tanpa `results/lcs_results.json`, halaman **Eksplorasi Dataset** tetap berjalan 
 1. **Beranda**: ringkasan dataset, alur demo, dan pemetaan ketentuan tugas.
 2. **Bandingkan Dua Judul**: bandingkan LCS iteratif, rekursif naif, dan rekursif + memo sekaligus. Hasil dipisah ke tab **Running Time** dan **Tabel DP & Subsequence**.
 3. **Cari Judul Mirip**: checkbox untuk tiap algoritma, mode Top-N atau Threshold, batas judul dipindai, grafik time lapse, tabel hasil dengan bar similarity, dan unduh CSV.
-4. **Benchmark & Grafik**: input size berupa panjang token judul atau jumlah judul dipindai, dengan pemilih skala Linear, Log, atau Log-Log + teori.
+4. **Benchmark & Grafik**: input size berupa panjang token judul atau jumlah judul dipindai, dengan pemilih skala Linear, Log, atau Log-Log + teori. Di bawah grafik tersedia tabel uji empiris yang menghitung eksponen regresi log-log dan membandingkannya dengan prediksi O/Θ/Ω.
 5. **Teori Kompleksitas**: tabel kelas kompleksitas dan grafik Big-O / Θ / Ω.
 6. **Eksplorasi Dataset**: distribusi data dan hasil eksperimen notebook.
 
