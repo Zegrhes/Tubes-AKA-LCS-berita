@@ -27,14 +27,28 @@ def _run_algorithm_comparison(
     df: pd.DataFrame,
     limit: int,
     selected_algos: list[str],
+    progress=None,
 ) -> tuple[list[dict], pd.DataFrame, object]:
     timing_rows = []
     first_result = None
     first_sims = None
+    total_algos = len(selected_algos)
 
-    for algo in selected_algos:
+    for position, algo in enumerate(selected_algos):
+        start_fraction = position / total_algos
+        end_fraction = (position + 1) / total_algos
+        if progress is not None:
+            progress.progress(
+                start_fraction,
+                text=f"Menjalankan {algo} ({position + 1}/{total_algos})...",
+            )
         result, elapsed_ms, sims, checkpoints = run_search(
-            query_tokens, df, limit, algo
+            query_tokens,
+            df,
+            limit,
+            algo,
+            progress_bar=progress,
+            progress_range=(start_fraction, end_fraction),
         )
         timing_rows.append(
             {
@@ -305,14 +319,17 @@ def render(df: pd.DataFrame) -> None:
     cache_key = (controls["query"], tuple(selected_algos), limit)
     if run_clicked:
         query_tokens = lc.tokenize(controls["query"])
+        progress = st.progress(0.0, text="Menyiapkan pencarian...")
         try:
             with st.spinner("Menghitung kemiripan..."):
                 timing_rows, first_result, first_sims = _run_algorithm_comparison(
-                    query_tokens, df, limit, selected_algos
+                    query_tokens, df, limit, selected_algos, progress
                 )
         except RuntimeError as exc:
+            progress.empty()
             st.error(str(exc))
             return
+        progress.empty()
         scan_data = {
             "query": controls["query"],
             "query_tokens": query_tokens,

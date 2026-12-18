@@ -12,6 +12,8 @@ def run_search(
     df: pd.DataFrame,
     limit: int,
     algo: str,
+    progress_bar=None,
+    progress_range: tuple[float, float] = (0.0, 1.0),
 ) -> tuple[pd.DataFrame, float, np.ndarray, list[dict]]:
     """Pindai `limit` judul pertama dengan satu algoritma LCS.
 
@@ -28,6 +30,8 @@ def run_search(
     compute_ms = 0.0
     total = len(tokens_list)
     step = max(1, total // 100)
+    progress_step = max(1, total // 8)
+    start_fraction, end_fraction = progress_range
 
     def record_checkpoint(index: int) -> None:
         checkpoints.append(
@@ -59,6 +63,16 @@ def run_search(
             lengths.append(length)
             if index % step == 0 or index == total:
                 record_checkpoint(index)
+            if progress_bar is not None and (
+                index % progress_step == 0 or index == total
+            ):
+                fraction = start_fraction + (end_fraction - start_fraction) * (
+                    index / total
+                )
+                progress_bar.progress(
+                    min(1.0, fraction),
+                    text=f"Memindai {index:,} dari {total:,} judul dengan {algo}",
+                )
     except lc.CallLimitExceeded as exc:
         raise RuntimeError(f"Rekursif naif terlalu berat: {exc}") from exc
 
