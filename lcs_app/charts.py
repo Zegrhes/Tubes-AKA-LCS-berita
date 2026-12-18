@@ -34,10 +34,9 @@ def _figure(width: float, height: float):
 
 
 def make_timing_chart(rows: list[dict], title: str = "Perbandingan Running Time"):
-    """Dot/lollipop horizontal dengan sumbu waktu log agar rentang ekstrem tetap terbaca."""
+    """Grafik batang waktu komputasi; sumbu Y log karena rentang waktu bisa ekstrem."""
     valid_rows = [row for row in rows if row["time_ms"] is not None]
-    height = max(2.4, 0.75 * len(valid_rows) + 1.4)
-    fig, ax = _figure(8.2, height)
+    fig, ax = _figure(8.2, 3.8)
 
     if not valid_rows:
         ax.text(0.5, 0.5, "Tidak ada data waktu", ha="center", va="center")
@@ -46,35 +45,26 @@ def make_timing_chart(rows: list[dict], title: str = "Perbandingan Running Time"
 
     labels = [row["algo"] for row in valid_rows]
     values = [max(row["time_ms"], 1e-6) for row in valid_rows]
-    positions = list(range(len(valid_rows)))
-    colors = [ALGO_COLORS.get(algo, PALETTE["blue"]) for algo in labels]
-    minimum = min(values)
+    colors = [ALGO_COLORS.get(row["algo"], PALETTE["blue"]) for row in valid_rows]
 
-    for position, value, color in zip(positions, values, colors):
-        ax.hlines(
-            position, minimum / 2.5, value, color=color, linewidth=2.0, alpha=0.75
-        )
-        ax.plot(value, position, marker="o", markersize=7.5, color=color)
-
-    for position, value in zip(positions, values):
-        ax.annotate(
+    bars = ax.bar(labels, values, color=colors, width=0.55)
+    ax.set_yscale("log")
+    ax.set_ylim(min(values) / 4, max(values) * 6)
+    for bar, value in zip(bars, values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            value * 1.15,
             f"{value:.4g} ms",
-            xy=(value, position),
-            xytext=(8, 0),
-            textcoords="offset points",
-            va="center",
+            ha="center",
+            va="bottom",
             fontsize=8.5,
             color=PALETTE["text"],
         )
 
-    ax.set_xscale("log")
-    ax.set_xlim(minimum / 3, max(values) * 3.5)
-    ax.set_yticks(positions, labels)
-    ax.invert_yaxis()
-    ax.set_xlabel("Waktu komputasi (ms, skala log)")
+    ax.set_ylabel("Waktu komputasi (ms, skala log)")
     ax.set_title(title, loc="left")
     style_axes(ax)
-    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", visible=False)
     fig.tight_layout()
     return fig
 
