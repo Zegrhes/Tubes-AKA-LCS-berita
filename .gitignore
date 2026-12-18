@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.streamlit/secrets.toml
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.ruff_cache/
+.mypy_cache/
+
+# Dataset lokal (16 MB, unduh dari Kaggle; tidak di-commit)
+indonesian-news-title.csv
+
+# Dokumen internal / tugas / panduan lokal
+docs/
+
+# Semua output yang dihasilkan saat aplikasi/notebook dijalankan
+results/
