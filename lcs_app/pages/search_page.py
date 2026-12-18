@@ -153,7 +153,8 @@ def _render_results(state: dict) -> None:
 
     st.markdown(
         f"**Acuan:** {state['query']}  \n"
-        f"**Mode:** {mode_label} · **Algoritma:** {', '.join(state['algos'])}"
+        f"**Mode:** {mode_label}  \n"
+        f"**Algoritma:** {', '.join(state['algos'])}"
     )
 
     st.subheader("Perbandingan algoritma")

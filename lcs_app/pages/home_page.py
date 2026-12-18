@@ -55,8 +55,8 @@ def render(df: pd.DataFrame) -> None:
         "pada judul berita Indonesia.",
     )
     st.markdown(
-        '<div class="byline">Kelompok OAS · IF-49-11 · Alfandi Hassan (10125053) · '
-        "Muhammad Rakan Arami (1012500393) · Syahran Fadhil Dafanindra (1012500120)</div>",
+        '<div class="byline">Kelompok OAS, IF-49-11. Alfandi Hassan (10125053), '
+        "Muhammad Rakan Arami (1012500393), Syahran Fadhil Dafanindra (1012500120)</div>",
         unsafe_allow_html=True,
     )
 

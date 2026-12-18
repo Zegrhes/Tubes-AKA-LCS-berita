@@ -84,11 +84,11 @@ def _render_result(result: dict) -> None:
     with tc1:
         st.caption("Judul pertama")
         st.markdown(f"**{result['title_a']}**")
-        st.code(" · ".join(tok_a), language=None)
+        st.code(", ".join(tok_a), language=None)
     with tc2:
         st.caption("Judul kedua")
         st.markdown(f"**{result['title_b']}**")
-        st.code(" · ".join(tok_b), language=None)
+        st.code(", ".join(tok_b), language=None)
 
     m1, m2, m3 = st.columns(3)
     m1.metric("Panjang LCS", lcs_len)
@@ -132,8 +132,8 @@ def _render_result(result: dict) -> None:
         )
         if len(tok_a) * len(tok_b) <= 5000:
             dp = result["dp"]
-            row_labels = ["∅"] + [f"{i}·{tok}" for i, tok in enumerate(tok_a, start=1)]
-            col_labels = ["∅"] + [f"{j}·{tok}" for j, tok in enumerate(tok_b, start=1)]
+            row_labels = ["∅"] + [f"{i}: {tok}" for i, tok in enumerate(tok_a, start=1)]
+            col_labels = ["∅"] + [f"{j}: {tok}" for j, tok in enumerate(tok_b, start=1)]
             dp_df = pd.DataFrame(dp, index=row_labels, columns=col_labels)
             st.dataframe(dp_df, height=min(600, 45 + 35 * len(dp_df)))
         else:
