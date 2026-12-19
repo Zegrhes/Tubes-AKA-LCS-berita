@@ -2,38 +2,13 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "notebook", "indonesian-news-title.csv")
-LCS_RESULTS_PATH = os.path.join(BASE_DIR, "web", "lcs_results.json")
+ASSETS_DIR = os.path.join(BASE_DIR, "web", "assets")
 
 ALGO_ITER = "Iteratif"
-ALGO_MEMO = "Rekursif dengan memoisasi"
 ALGO_NAIVE = "Rekursif"
-ALGOS = [ALGO_ITER, ALGO_MEMO, ALGO_NAIVE]
-ALGO_SHORT = {
-    ALGO_ITER: "Iteratif",
-    ALGO_MEMO: "Rekursif dengan memoisasi",
-    ALGO_NAIVE: "Rekursif",
-}
+ALGO_MEMO = "Rekursif dengan memoisasi"
+ALGOS = [ALGO_ITER, ALGO_NAIVE, ALGO_MEMO]
+ALGO_COLORS = {ALGO_ITER: "#6D28D9", ALGO_NAIVE: "#E8710A", ALGO_MEMO: "#1B1C19"}
 
-NAIVE_MAX_CALLS = 3_000_000
-NAIVE_SEARCH_MAX_LIMIT = 100
-NAIVE_SEARCH_MAX_CALLS = 500_000
-NAIVE_BENCH_MAX_LEN = 11
-NAIVE_BENCH_MAX_CALLS = 4_000_000
-
-PALETTE = {
-    "background": "#F7F4ED",
-    "surface": "#EFEBE1",
-    "text": "#1C1F1E",
-    "muted": "#6B665C",
-    "grid": "#D8D1C3",
-    "teal": "#145C53",
-    "amber": "#B5653B",
-    "coral": "#4B5D67",
-    "blue": "#4B5D67",
-}
-
-ALGO_COLORS = {
-    ALGO_ITER: PALETTE["teal"],
-    ALGO_MEMO: PALETTE["amber"],
-    ALGO_NAIVE: PALETTE["coral"],
-}
+# cukup untuk kasus terburuk 12 kata per judul
+NAIVE_MAX_CALLS = 6_000_000

@@ -1,10 +1,17 @@
 [theme]
 base = "light"
-primaryColor = "#145C53"
-backgroundColor = "#F7F4ED"
-secondaryBackgroundColor = "#EFEBE1"
-textColor = "#1C1F1E"
-font = "sans serif"
+primaryColor = "#1B1C19"
+backgroundColor = "#F6F6F4"
+secondaryBackgroundColor = "#EDEDE9"
+textColor = "#1B1C19"
+borderColor = "#E4E4DE"
+font = "Instrument Sans:https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+baseRadius = "0.9rem"
+buttonRadius = "full"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true

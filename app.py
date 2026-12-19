@@ -2,64 +2,35 @@ import os
 
 import streamlit as st
 
-from web.config import DATA_PATH
+from web import ui
+from web.config import ASSETS_DIR, DATA_PATH
 from web.data import load_data
-from web.halaman import (
-    benchmark_page,
-    compare_page,
-    explore_page,
-    home_page,
-    search_page,
-    theory_page,
-)
-from web.theme import inject_css
-
-SIDEBAR_BRAND = """
-<div class="sidebar-brand">
-    <span class="sidebar-kicker">Tugas Besar AKA</span>
-    <span class="sidebar-title">LCS pada Judul Berita</span>
-    <span class="sidebar-sub">Kelompok Kebangkitan, IF-49-11</span>
-</div>
-"""
-
-SIDEBAR_FOOTER = """
-<div class="sidebar-foot">
-    Algoritma: LCS Iteratif vs Rekursif<br>
-    Dataset: Indonesian News Title<br>
-    90.891 judul, 9 kategori
-</div>
-"""
+from web.halaman import benchmark_page, compare_page, search_page, theory_page
 
 
 def main() -> None:
-    st.set_page_config(
-        page_title="LCS Judul Berita - AKA Kebangkitan",
-        layout="wide",
-    )
-    inject_css()
+    st.set_page_config(page_title="LCS Judul Berita", layout="wide")
+    ui.inject_css()
     if not os.path.exists(DATA_PATH):
-        st.error(
-            f"Dataset tidak ditemukan di `{DATA_PATH}`. Unduh Indonesian News Title Dataset "
-            "dari Kaggle, lalu letakkan `indonesian-news-title.csv` di folder `notebook/`."
-        )
+        st.error(f"Dataset tidak ditemukan di `{DATA_PATH}`.")
         st.stop()
-
     df = load_data(DATA_PATH)
 
-    st.sidebar.markdown(SIDEBAR_BRAND, unsafe_allow_html=True)
-    pages = {
-        "Beranda": lambda: home_page.render(df),
-        "Bandingkan Dua Judul": lambda: compare_page.render(df),
-        "Cari Judul Mirip": lambda: search_page.render(df),
-        "Benchmark & Grafik": lambda: benchmark_page.render(df),
-        "Teori Kompleksitas": theory_page.render,
-        "Eksplorasi Dataset": lambda: explore_page.render(df),
-    }
-    choice = st.sidebar.radio(
-        "Navigasi", list(pages.keys()), label_visibility="collapsed"
+    st.logo(os.path.join(ASSETS_DIR, "logo.svg"), size="large")
+    pages = [
+        st.Page(lambda: benchmark_page.render(df), title="Running Time", url_path="running-time", default=True),
+        st.Page(lambda: compare_page.render(df), title="Bandingkan Judul", url_path="bandingkan"),
+        st.Page(lambda: search_page.render(df), title="Cari Judul Mirip", url_path="cari"),
+        st.Page(theory_page.render, title="Teori", url_path="teori"),
+    ]
+    st.navigation(pages, position="top").run()
+    st.html(
+        '<div class="kaki">'
+        "<p>Tim Kebangkitan, IF-49-11: Alfandi Hassan (103012530053), Muhammad Rakan Arami "
+        "(1012500393), Syahran Fadhil Dafanindra (1012500120)</p>"
+        f"<p>Dataset: Indonesian News Title, ibamibrahim (Kaggle), {ui.count(len(df))} judul</p>"
+        "</div>"
     )
-    st.sidebar.markdown(SIDEBAR_FOOTER, unsafe_allow_html=True)
-    pages[choice]()
 
 
 if __name__ == "__main__":

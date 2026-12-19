@@ -18,11 +18,3 @@ def load_data(path: str) -> pd.DataFrame:
     return df
 
 
-def parse_sizes(text: str) -> list[int]:
-    """Ubah teks '1, 10, 100' menjadi daftar bilangan bulat positif unik terurut."""
-    sizes = []
-    for part in text.split(","):
-        part = part.strip()
-        if part.isdigit() and int(part) > 0:
-            sizes.append(int(part))
-    return sorted(set(sizes))

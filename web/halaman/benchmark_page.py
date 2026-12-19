@@ -1,223 +1,136 @@
-import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from algoritma import lcs as lc
-from web.benchmark import run_length_benchmark, run_scan_benchmark
-from web.charts import make_length_chart, make_scan_chart
-from web.components import render_empirical_section, title_picker
-from web.config import (
-    NAIVE_BENCH_MAX_CALLS,
-    NAIVE_BENCH_MAX_LEN,
-)
-from web.data import parse_sizes
-from web.empirical import analyze_length_scaling, analyze_scan_scaling
-from web.theme import page_header
+from web import ui
+from web.benchmark import CASES, run_benchmark
+from web.charts import time_chart
+from web.config import ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, ALGOS
 
-LENGTH_SCALES = {
-    "Linear": "linear",
-    "Log": "log",
-    "Log-Log + Teori": "loglog",
+PRESETS = {
+    "Kecil": [2, 4, 6, 8, 10, 12],
+    "Sedang": [10, 50, 100, 200, 400],
+    "Besar": [200, 600, 1000, 1500, 2000],
 }
-SCAN_SCALES = {
-    "Linear": "linear",
-    "Log": "log",
-    "Log-Log": "loglog",
-}
+CUSTOM = "Atur sendiri"
+MAX_SIZE = 3000
 
 
-@st.cache_data(show_spinner=False)
-def _cached_length_benchmark(sizes: tuple[int, ...]) -> pd.DataFrame:
-    return run_length_benchmark(list(sizes))
+@st.cache_resource(show_spinner=False)
+def _default_result(_titles: list) -> pd.DataFrame:
+    return run_benchmark("Terburuk", PRESETS["Kecil"], ALGOS, _titles)
 
 
-def _format_length_table(bench_df: pd.DataFrame) -> pd.DataFrame:
-    display = bench_df.copy()
-    display["Rekursif (ms)"] = display["Rekursif (ms)"].map(
-        lambda value: "-" if pd.isna(value) else f"{value:,.2f}"
-    )
-    display["Panggilan Rekursif"] = display["Panggilan Rekursif"].map(
-        lambda value: "-" if pd.isna(value) else f"{int(value):,}"
-    )
-    return display
-
-
-def _render_scale_selector(options: list[str], key: str) -> str:
-    return st.radio(
-        "Skala grafik",
-        options,
-        index=len(options) - 1,
-        horizontal=True,
-        key=key,
-    )
-
-
-def _download_benchmark_button(
-    bench_df: pd.DataFrame, label: str, file_name: str, key: str
-) -> None:
-    st.download_button(
-        label,
-        data=bench_df.to_csv(index=False).encode("utf-8"),
-        file_name=file_name,
-        mime="text/csv",
-        key=key,
-    )
-
-
-def _render_length_tab() -> None:
-    st.markdown(
-        "Dua string sintetis tanpa token yang sama dipakai agar rekursif selalu berada "
-        "di kasus terburuk. Iteratif dan rekursif dengan memoisasi diukur untuk setiap panjang `L` token."
-    )
-    sizes_text = st.text_input(
-        "Daftar ukuran panjang token (pisahkan koma)",
-        value="1,5,10,20,30,40,50,75,100,150,200",
-        key="bench_len_sizes",
-    )
-    st.caption(
-        f"Rekursif hanya dijalankan sampai L ≤ {NAIVE_BENCH_MAX_LEN} token "
-        f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan). Ukuran lebih besar ditandai timeout atau dilewati."
-    )
-    sizes = parse_sizes(sizes_text)
-    run_clicked = st.button(
-        "Jalankan Benchmark Panjang",
-        type="primary",
-        key="bench_len_run",
-        disabled=not sizes,
-    )
-    if not sizes:
-        st.warning("Masukkan minimal satu ukuran positif.")
-        return
-
-    sizes_key = tuple(sizes)
-    if run_clicked:
-        with st.spinner("Menghitung benchmark panjang judul..."):
-            bench_df = _cached_length_benchmark(sizes_key)
-        st.session_state["bench_len_cache"] = {"key": sizes_key, "df": bench_df}
-
-    cached = st.session_state.get("bench_len_cache")
-    if cached is None:
-        st.info(
-            "Tekan Jalankan Benchmark Panjang untuk menghitung waktu tiap algoritma."
+def _controls(card) -> tuple[list[str], list[int], str, bool]:
+    with card:
+        left, right = st.columns([1.3, 1], gap="large")
+        algos = left.pills("Algoritma", ALGOS, selection_mode="multi", default=ALGOS)
+        case = right.segmented_control("Kasus", CASES, default=CASES[0], required=True)
+        left, right = st.columns([1.3, 1], gap="large", vertical_alignment="bottom")
+        preset = left.segmented_control(
+            "Ukuran input", [*PRESETS, CUSTOM], default="Kecil", required=True
         )
-        return
-    if cached["key"] != sizes_key:
-        st.info(
-            "Daftar ukuran sudah berubah. Tekan Jalankan Benchmark Panjang untuk "
-            "memperbarui hasil."
+        if preset == CUSTOM:
+            text = left.text_input("Jumlah kata, pisahkan dengan koma", "5, 10, 100, 500")
+            sizes = sorted({int(p) for p in text.replace(" ", "").split(",") if p.isdigit()})
+            sizes = [n for n in sizes if 0 < n <= MAX_SIZE]
+            if not sizes:
+                left.caption(f"Isi angka 1 sampai {ui.count(MAX_SIZE)}.")
+        else:
+            sizes = PRESETS[preset]
+            left.caption(f"{', '.join(ui.count(n) for n in sizes)} kata per judul")
+        clicked = right.button(
+            "Jalankan pengujian", type="primary", width="stretch",
+            disabled=not (algos and sizes),
         )
-    bench_df = cached["df"]
-
-    st.dataframe(_format_length_table(bench_df), hide_index=True)
-    scale_label = _render_scale_selector(list(LENGTH_SCALES), "bench_len_scale")
-    fig = make_length_chart(bench_df, LENGTH_SCALES[scale_label])
-    st.pyplot(fig)
-    plt.close(fig)
-    _download_benchmark_button(
-        bench_df,
-        "Unduh benchmark panjang (CSV)",
-        "benchmark_panjang.csv",
-        "bench_len_download",
-    )
-    st.markdown(
-        "Iteratif dan rekursif dengan memoisasi mengikuti pertumbuhan polinomial `Θ(n·m)`. Rekursif "
-        "meledak secara eksponensial `O(2^(n+m))`, sehingga tidak layak untuk input besar."
-    )
-    render_empirical_section(
-        analyze_length_scaling(bench_df),
-        "Baris waktu rekursif dapat menyimpang karena noise dan jumlah titik yang sedikit; "
-        "baris panggilan memakai jumlah pemanggilan fungsi yang deterministik.",
-    )
+        if not algos:
+            right.caption("Pilih minimal satu algoritma.")
+    return [a for a in ALGOS if a in algos], sizes, case, clicked
 
 
-def _render_scan_tab(df: pd.DataFrame) -> None:
-    st.markdown(
-        "Judul acuan dibandingkan dengan `N` judul pertama dataset. Biaya totalnya "
-        "`O(N · n · m)`, linear terhadap jumlah judul yang dipindai."
-    )
-    query = title_picker("Judul acuan benchmark", "bench_scan", df)
-    sizes_text = st.text_input(
-        "Daftar ukuran jumlah judul (pisahkan koma)",
-        value="1,10,100,1000,5000,10000",
-        key="bench_scan_sizes",
-    )
-    st.caption(
-        "Rekursif tidak dijalankan pada mode ini karena terlalu lambat; "
-        "perbandingan memakai rekursif dengan memoisasi."
-    )
-    sizes = parse_sizes(sizes_text)
-    has_query = bool(query)
-    has_sizes = bool(sizes)
-    run_clicked = st.button(
-        "Jalankan Benchmark Pemindaian",
-        type="primary",
-        key="bench_scan_run",
-        disabled=not (has_query and has_sizes),
-    )
-    if not has_query:
-        st.warning("Pilih judul acuan terlebih dahulu.")
+def _summary(data: pd.DataFrame) -> None:
+    done = data.dropna(subset=["ms"])
+    if done.empty:
         return
-    if not has_sizes:
-        st.warning("Masukkan minimal satu ukuran positif.")
-        return
-
-    query_tokens = lc.tokenize(query)
-    sizes_key = tuple(sizes)
-    cache_key = (query_tokens, sizes_key)
-    if run_clicked:
-        with st.spinner("Menghitung benchmark pemindaian..."):
-            scan_df = run_scan_benchmark(query_tokens, df, sizes)
-        st.session_state["bench_scan_cache"] = {
-            "key": cache_key,
-            "df": scan_df,
-            "query": query,
-        }
-
-    cached = st.session_state.get("bench_scan_cache")
-    if cached is None:
-        st.info(
-            "Tekan Jalankan Benchmark Pemindaian untuk menghitung waktu tiap ukuran."
+    # dibandingkan pada ukuran terbesar yang diselesaikan semua algoritma
+    shared = done.groupby("n")["Algoritma"].nunique()
+    n = shared[shared == shared.max()].index.max()
+    at_n = done[done["n"] == n].sort_values("ms")
+    fastest = at_n["ms"].iloc[0]
+    stopped = [
+        (algo, "-", "", f"Dihentikan sebelum {ui.count(n)} kata")
+        for algo in data["Algoritma"].unique()
+        if algo not in set(at_n["Algoritma"])
+    ]
+    ui.stat_cards([
+        (
+            row.Algoritma,
+            ui.number(row.ms),
+            "ms",
+            f"Tercepat pada {ui.count(n)} kata" if row.ms == fastest
+            else f"{ui.number(row.ms / fastest)} kali waktu {at_n['Algoritma'].iloc[0].lower()}",
         )
-        return
-    if cached["key"] != cache_key:
-        st.info(
-            "Judul acuan atau daftar ukuran sudah berubah. Tekan Jalankan Benchmark "
-            "Pemindaian untuk memperbarui hasil."
-        )
-    scan_df = cached["df"]
+        for row in at_n.itertuples()
+    ] + stopped)
 
-    st.caption(f"Judul acuan: {cached['query']}")
-    st.dataframe(scan_df, hide_index=True)
-    scale_label = _render_scale_selector(list(SCAN_SCALES), "bench_scan_scale")
-    fig = make_scan_chart(scan_df, SCAN_SCALES[scale_label])
-    st.pyplot(fig)
-    plt.close(fig)
-    _download_benchmark_button(
-        scan_df,
-        "Unduh benchmark pemindaian (CSV)",
-        "benchmark_scan.csv",
-        "bench_scan_download",
-    )
-    st.markdown(
-        "Kedua algoritma tumbuh linear terhadap `N`. Rekursif dengan memoisasi memiliki konstanta lebih "
-        "besar karena overhead pemanggilan fungsi dan dictionary, tetapi kelas kompleksitas totalnya "
-        "tetap `Θ(N · n · m)`."
-    )
-    render_empirical_section(
-        analyze_scan_scaling(scan_df),
-        "Eksponen mendekati 1 berarti total waktu tumbuh linear terhadap jumlah judul yang dipindai.",
-    )
+
+def _table(data: pd.DataFrame) -> None:
+    algos = [a for a in ALGOS if a in set(data["Algoritma"])]
+    counted = [a for a in (ALGO_NAIVE, ALGO_MEMO) if a in algos]
+    columns = ["Kata"] + [f"{a} (ms)" for a in algos] + [
+        "Pemanggilan fungsi rekursif" if a == ALGO_NAIVE else "Pemanggilan fungsi memoisasi" for a in counted
+    ]
+    rows = []
+    for n, group in data.groupby("n"):
+        by_algo = group.set_index("Algoritma")
+        times = [by_algo.loc[a, "ms"] for a in algos]
+        calls = [by_algo.loc[a, "panggilan"] for a in counted]
+        rows.append(
+            [ui.count(n)]
+            + ["dihentikan" if pd.isna(t) else ui.number(t) for t in times]
+            + ["-" if pd.isna(c) else ui.count(int(c)) for c in calls]
+        )
+    ui.table(columns, rows)
 
 
 def render(df: pd.DataFrame) -> None:
-    page_header(
-        "Benchmark & Grafik",
-        "Tentukan ukuran input, bandingkan waktu iteratif dan rekursif dalam tabel, "
-        "lalu lihat pertumbuhannya terhadap kurva teori.",
+    ui.header(
+        "Iteratif atau rekursif, mana lebih cepat?",
+        "Waktu menghitung LCS dua judul berita, diukur langsung di komputer ini.",
     )
+    titles = df["tokens"].tolist()
+    card = st.container(key="kartu_atur")
+    algos, sizes, case, clicked = _controls(card)
+    key = (case, tuple(sizes), tuple(algos))
 
-    tab_len, tab_scan = st.tabs(["Panjang judul (token)", "Jumlah judul dipindai"])
-    with tab_len:
-        _render_length_tab()
-    with tab_scan:
-        _render_scan_tab(df)
+    if "uji" not in st.session_state:
+        with st.spinner("Mengukur contoh awal..."):
+            data = _default_result(titles)
+        st.session_state["uji"] = (("Terburuk", tuple(PRESETS["Kecil"]), tuple(ALGOS)), data)
+    if clicked:
+        data = run_benchmark(case, sizes, algos, titles, st.progress(0.0))
+        st.session_state["uji"] = (key, data)
+
+    shown_key, data = st.session_state["uji"]
+    if shown_key != key:
+        with card, st.container(
+            key="peringatan", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"
+        ):
+            st.markdown("Pengaturan berubah. Tekan Jalankan pengujian untuk memperbarui hasil.", width="stretch")
+            st.markdown(":material/warning:", width="content")
+
+    _summary(data)
+    with st.container(key="kartu_grafik"):
+        title, scale = st.columns([2, 1], vertical_alignment="center")
+        title.subheader(f"Grafik running time, kasus {shown_key[0].lower()}", anchor=False)
+        log = scale.toggle("Skala logaritmik", value=True)
+        st.altair_chart(time_chart(data.assign(waktu=data["ms"].map(ui.number, na_action="ignore")), log), width="stretch", theme=None)
+    with st.container(key="kartu_tabel"):
+        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+            st.subheader("Tabel running time", anchor=False, width="content")
+            st.download_button(
+                "Unduh CSV", data.to_csv(index=False).encode("utf-8"),
+                "running_time.csv", "text/csv",
+            )
+        _table(data)
+        if data.loc[data["Algoritma"] == ALGO_NAIVE, "ms"].isna().any():
+            st.caption("Rekursif dihentikan setelah 6 juta pemanggilan fungsi agar halaman tidak macet.")

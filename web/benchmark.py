@@ -1,84 +1,93 @@
+import gc
+import random
+import statistics
 import time
 
 import pandas as pd
 
 from algoritma import lcs as lc
-from web.config import NAIVE_BENCH_MAX_CALLS, NAIVE_BENCH_MAX_LEN
+from web.config import ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, NAIVE_MAX_CALLS
+
+CASES = ["Terburuk", "Terbaik", "Rata-rata"]
+
+RUNNERS = {
+    ALGO_ITER: lambda a, b: (lc.lcs_iterative(a, b), len(a) * len(b)),
+    ALGO_NAIVE: lambda a, b: lc.lcs_recursive_naive(a, b, max_calls=NAIVE_MAX_CALLS),
+    ALGO_MEMO: lc.lcs_recursive_memo,
+}
 
 
-def run_length_benchmark(sizes: list[int]) -> pd.DataFrame:
-    """Bandingkan iteratif, rekursif dengan memoisasi, dan rekursif pada panjang string sintetis."""
-    rows = []
-    for length in sizes:
-        tokens_a, tokens_b = lc.make_disjoint_tokens(length)
+def make_input(case: str, n: int, titles: list) -> tuple[tuple, tuple]:
+    worst_a, worst_b = lc.make_disjoint_tokens(n)
+    if case == "Terburuk":
+        return worst_a, worst_b
+    if case == "Terbaik":
+        return worst_a, worst_a
 
+    # judul asli paling panjang 20 kata, jadi digabung sampai cukup
+    rng = random.Random(n)
+    pair = []
+    for _ in range(2):
+        words = []
+        while len(words) < n:
+            words.extend(rng.choice(titles))
+        pair.append(tuple(words[:n]))
+    return pair[0], pair[1]
+
+
+def measure(algo: str, a: tuple, b: tuple, repeats: int = 3) -> tuple[float, int, int]:
+    """Median waktu dalam milidetik, panjang LCS, dan banyaknya operasi atau panggilan."""
+    run = RUNNERS[algo]
+    gc.disable()
+    try:
         start = time.perf_counter()
-        lc.lcs_iterative(tokens_a, tokens_b)
-        iterative_ms = (time.perf_counter() - start) * 1000
+        length, calls = run(a, b)
+        first = time.perf_counter() - start
 
-        start = time.perf_counter()
-        lc.lcs_recursive_memo(tokens_a, tokens_b)
-        memo_ms = (time.perf_counter() - start) * 1000
+        samples = [first]
+        if first < 0.3:
+            # input kecil selesai dalam mikrodetik, jadi diulang sampai terukur
+            loops = max(1, int(0.004 / max(first, 1e-7)))
+            samples = []
+            for _ in range(repeats):
+                start = time.perf_counter()
+                for _ in range(loops):
+                    run(a, b)
+                samples.append((time.perf_counter() - start) / loops)
+    finally:
+        gc.enable()
+    return statistics.median(samples) * 1000, length, calls
 
-        naive_ms = None
-        naive_calls = None
-        naive_status = f"dilewati (panjang > {NAIVE_BENCH_MAX_LEN})"
-        if length <= NAIVE_BENCH_MAX_LEN:
-            start = time.perf_counter()
-            try:
-                _, calls = lc.lcs_recursive_naive(
-                    tokens_a, tokens_b, max_calls=NAIVE_BENCH_MAX_CALLS
-                )
-                naive_ms = round((time.perf_counter() - start) * 1000, 4)
-                naive_calls = int(calls)
-                naive_status = "selesai"
-            except lc.CallLimitExceeded:
-                naive_status = f"timeout (>{NAIVE_BENCH_MAX_CALLS:,} panggilan)"
 
-        rows.append(
-            {
-                "Ukuran (token)": length,
-                "Iteratif (ms)": round(iterative_ms, 4),
-                "Rekursif dengan memoisasi (ms)": round(memo_ms, 4),
-                "Rekursif (ms)": naive_ms,
-                "Panggilan Rekursif": naive_calls,
-                "Status Rekursif": naive_status,
-                "Rasio Memoisasi/Iteratif": round(memo_ms / iterative_ms, 2)
-                if iterative_ms > 0
-                else None,
-            }
-        )
+def run_benchmark(case: str, sizes: list[int], algos: list[str], titles: list, progress=None) -> pd.DataFrame:
+    rows, stopped = [], False
+    steps = len(sizes) * len(algos)
+    for i, n in enumerate(sizes):
+        a, b = make_input(case, n, titles)
+        for j, algo in enumerate(algos):
+            if progress:
+                progress.progress((i * len(algos) + j) / steps, f"{algo}, {n} kata")
+            ms = calls = None
+            if not (algo == ALGO_NAIVE and stopped):
+                try:
+                    ms, _, calls = measure(algo, a, b)
+                except lc.CallLimitExceeded:
+                    stopped = True
+            rows.append({"n": n, "Algoritma": algo, "ms": ms, "panggilan": calls})
+    if progress:
+        progress.empty()
     return pd.DataFrame(rows)
 
 
-def run_scan_benchmark(
-    query_tokens: tuple[str, ...], df: pd.DataFrame, sizes: list[int]
-) -> pd.DataFrame:
-    """Bandingkan iteratif vs rekursif dengan memoisasi saat memindai N judul pertama dataset."""
-    rows = []
-    all_tokens = df["tokens"].tolist()
-    for size in sizes:
-        effective_size = min(size, len(all_tokens))
-        subset = all_tokens[:effective_size]
-
-        start = time.perf_counter()
-        for tokens in subset:
-            lc.lcs_iterative(query_tokens, tokens)
-        iterative_ms = (time.perf_counter() - start) * 1000
-
-        start = time.perf_counter()
-        for tokens in subset:
-            lc.lcs_recursive_memo(query_tokens, tokens)
-        memo_ms = (time.perf_counter() - start) * 1000
-
-        rows.append(
-            {
-                "Jumlah Judul (N)": size,
-                "Iteratif (ms)": round(iterative_ms, 4),
-                "Rekursif dengan memoisasi (ms)": round(memo_ms, 4),
-                "Rasio Memoisasi/Iteratif": round(memo_ms / iterative_ms, 2)
-                if iterative_ms > 0
-                else None,
-            }
-        )
-    return pd.DataFrame(rows)
+def scan(query: tuple, df: pd.DataFrame, limit: int, algo: str) -> tuple[pd.DataFrame, float]:
+    """Bandingkan satu judul dengan `limit` judul pertama."""
+    subset = df.head(limit)
+    run = RUNNERS[algo]
+    start = time.perf_counter()
+    lengths = [run(query, tokens)[0] for tokens in subset["tokens"]]
+    elapsed = (time.perf_counter() - start) * 1000
+    result = subset[["title", "category"]].assign(
+        lcs=lengths,
+        skor=[lc.similarity(n, query, t) for n, t in zip(lengths, subset["tokens"])],
+    )
+    return result, elapsed
