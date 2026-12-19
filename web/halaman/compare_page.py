@@ -120,8 +120,8 @@ def _render_result(result: dict) -> None:
             plt.close(fig)
 
         st.caption(
-            "Iteratif memakai DP bottom-up O(n·m). Rekursif + memo menyimpan submasalah "
-            "(top-down, Θ(n·m)). Rekursif naif menghitung ulang submasalah yang sama sehingga "
+            "Iteratif memakai DP bottom-up O(n·m). Rekursif dengan memoisasi menyimpan submasalah "
+            "(top-down, Θ(n·m)). Naive recursion menghitung ulang submasalah yang sama sehingga "
             "waktunya eksponensial."
         )
 
@@ -164,7 +164,7 @@ def render(df: pd.DataFrame) -> None:
         (ALGO_NAIVE, a3.checkbox(ALGO_NAIVE, value=True, key="cmp_use_naive")),
     ]
     st.caption(
-        "Rekursif naif dibatasi 3.000.000 panggilan fungsi per perbandingan. "
+        "Naive recursion dibatasi 3.000.000 panggilan fungsi per perbandingan. "
         "Jika batas tercapai, statusnya menjadi timeout."
     )
 

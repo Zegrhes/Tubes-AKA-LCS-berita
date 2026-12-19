@@ -4,14 +4,14 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "notebook", "indonesian-news-title.csv")
 LCS_RESULTS_PATH = os.path.join(BASE_DIR, "web", "lcs_results.json")
 
-ALGO_ITER = "Iteratif (Bottom-Up DP)"
-ALGO_MEMO = "Rekursif + Memoization"
-ALGO_NAIVE = "Rekursif Naif"
+ALGO_ITER = "Iteratif"
+ALGO_MEMO = "Rekursif dengan memoisasi"
+ALGO_NAIVE = "Naive Recursion"
 ALGOS = [ALGO_ITER, ALGO_MEMO, ALGO_NAIVE]
 ALGO_SHORT = {
     ALGO_ITER: "Iteratif",
-    ALGO_MEMO: "Rekursif + Memo",
-    ALGO_NAIVE: "Rekursif Naif",
+    ALGO_MEMO: "Rekursif dengan memoisasi",
+    ALGO_NAIVE: "Naive Recursion",
 }
 
 NAIVE_MAX_CALLS = 3_000_000

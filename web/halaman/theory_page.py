@@ -66,7 +66,7 @@ def _growth_comparison_chart():
         polynomial_norm,
         marker="o",
         markersize=4,
-        label="Iteratif / memo: Θ(n·m) ≈ n²",
+        label="Iteratif / rekursif dengan memoisasi: Θ(n·m) ≈ n²",
         color=PALETTE["teal"],
     )
     ax.semilogy(
@@ -74,7 +74,7 @@ def _growth_comparison_chart():
         exponential_norm,
         marker="^",
         markersize=4,
-        label="Rekursif naif: O(2^(n+m)) ≈ 4^L",
+        label="Naive recursion: O(2^(n+m)) ≈ 4^L",
         color=PALETTE["amber"],
     )
     ax.set_xlabel("Panjang token L (dengan n = m = L)")
@@ -90,7 +90,7 @@ def _complexity_table() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
-                "Algoritma": "Iteratif (DP bottom-up)",
+                "Algoritma": "Iteratif",
                 "Terbaik": "Θ(n·m)",
                 "Rata-rata": "Θ(n·m)",
                 "Terburuk": "Θ(n·m)",
@@ -100,7 +100,7 @@ def _complexity_table() -> pd.DataFrame:
                 "Spasi": "Θ(n·m) tabel; Θ(min(n,m)) rolling",
             },
             {
-                "Algoritma": "Rekursif naif",
+                "Algoritma": "Naive recursion",
                 "Terbaik": "Ω(min(n,m))",
                 "Rata-rata": "eksponensial",
                 "Terburuk": "O(2^(n+m))",
@@ -110,14 +110,14 @@ def _complexity_table() -> pd.DataFrame:
                 "Spasi": "Θ(n+m) call stack",
             },
             {
-                "Algoritma": "Rekursif + memo",
+                "Algoritma": "Rekursif dengan memoisasi",
                 "Terbaik": "Θ(n·m)",
                 "Rata-rata": "Θ(n·m)",
                 "Terburuk": "Θ(n·m)",
                 "Big-O": "O(n·m)",
                 "Θ": "Θ(n·m)",
                 "Ω": "Ω(n·m)",
-                "Spasi": "Θ(n·m) memo + Θ(n+m) stack",
+                "Spasi": "Θ(n·m) memoisasi + Θ(n+m) stack",
             },
         ]
     )
@@ -143,12 +143,12 @@ def render() -> None:
     st.markdown("Untuk LCS dua barisan token dengan panjang `n` dan `m`:")
     st.dataframe(_complexity_table(), hide_index=True)
     st.caption(
-        "Rekursif naif: kasus terbaik terjadi saat semua token cocok berurutan; "
+        "Naive recursion: kasus terbaik terjadi saat semua token cocok berurutan; "
         "kasus terburuk saat token selalu berbeda sehingga pohon rekursi bercabang dua."
     )
     st.markdown(
         """
-        **Recurrence rekursif naif (kasus terburuk, token selalu berbeda):**
+        **Rekurens naive recursion (kasus terburuk, token selalu berbeda):**
 
         `T(n, m) = T(n-1, m) + T(n, m-1) + Θ(1)`
 
@@ -163,30 +163,30 @@ def render() -> None:
     st.subheader("Pertumbuhan polinomial vs eksponensial")
     _show_chart(_growth_comparison_chart())
 
-    st.subheader("Visualisasi rekursif naif vs rekursif + memo")
+    st.subheader("Visualisasi naive recursion vs rekursif dengan memoisasi")
     st.markdown(
-        "Kedua algoritma memakai recurrence yang sama, tetapi rekursif naif tidak menyimpan "
+        "Kedua algoritma memakai recurrence yang sama, tetapi naive recursion tidak menyimpan "
         "hasil submasalah sehingga state `(i, j)` yang sama dihitung berulang kali. "
-        "Rekursif + memo menyimpan hasil setiap state di dictionary."
+        "Rekursif dengan memoisasi menyimpan hasil setiap state di dictionary."
     )
     visualization = _cached_recursion_visualization()
     _show_chart(make_state_visits_chart(visualization))
     st.caption(
         f"Pada L = {visualization['heatmap_length']} token saling lepas, kedua algoritma "
-        f"mengunjungi {visualization['unique_states']} state yang sama. Rekursif naif "
+        f"mengunjungi {visualization['unique_states']} state yang sama. Naive recursion "
         f"memanggil fungsi {visualization['naive_total']:,} kali dengan satu state dikunjungi "
-        f"hingga {visualization['naive_max']:,} kali. Rekursif + memo hanya memanggil fungsi "
+        f"hingga {visualization['naive_max']:,} kali. Rekursif dengan memoisasi hanya memanggil fungsi "
         f"{visualization['memo_total']:,} kali karena state tersimpan dipakai ulang."
     )
     _show_chart(make_recursion_calls_chart(visualization["growth"]))
     st.caption(
         "Sumbu Y memakai skala log dan data dihitung dari jumlah pemanggilan fungsi aktual "
-        "untuk L = 1 sampai 10 token. Rekursif naif naik mendekati garis lurus eksponensial, "
-        "sedangkan rekursif + memo tumbuh jauh lebih lambat mengikuti kelas Θ(n·m)."
+        "untuk L = 1 sampai 10 token. Naive recursion naik mendekati garis lurus eksponensial, "
+        "sedangkan rekursif dengan memoisasi tumbuh jauh lebih lambat mengikuti kelas Θ(n·m)."
     )
 
     st.markdown(
-        "Iteratif dan rekursif + memo berada di kelas `Θ(n·m)`. Rekursif naif hanya praktis "
+        "Iteratif dan rekursif dengan memoisasi berada di kelas `Θ(n·m)`. Naive recursion hanya praktis "
         "untuk input sangat kecil karena pertumbuhannya `O(2^(n+m))`."
     )
     st.caption(

@@ -124,7 +124,7 @@ def analyze_length_scaling(bench_df: pd.DataFrame) -> pd.DataFrame:
     length = bench_df["Ukuran (token)"].to_numpy(dtype=float)
     for label, column in [
         (ALGO_SHORT[ALGO_ITER], "Iteratif (ms)"),
-        (ALGO_SHORT[ALGO_MEMO], "Rekursif Memo (ms)"),
+        (ALGO_SHORT[ALGO_MEMO], "Rekursif dengan memoisasi (ms)"),
     ]:
         rows.append(
             _power_row(
@@ -138,20 +138,20 @@ def analyze_length_scaling(bench_df: pd.DataFrame) -> pd.DataFrame:
 
     rows.append(
         _exponential_row(
-            "Rekursif Naif (waktu)",
+            "Naive Recursion (waktu)",
             "O(2^(n+m)) → O(4^L)",
             length,
-            pd.to_numeric(bench_df["Rekursif Naif (ms)"], errors="coerce").to_numpy(
+            pd.to_numeric(bench_df["Naive Recursion (ms)"], errors="coerce").to_numpy(
                 dtype=float
             ),
         )
     )
     rows.append(
         _exponential_row(
-            "Rekursif Naif (panggilan)",
+            "Naive Recursion (panggilan)",
             "O(2^(n+m)) → O(4^L)",
             length,
-            pd.to_numeric(bench_df["Panggilan Naif"], errors="coerce").to_numpy(
+            pd.to_numeric(bench_df["Panggilan Naive Recursion"], errors="coerce").to_numpy(
                 dtype=float
             ),
         )
@@ -165,7 +165,7 @@ def analyze_scan_scaling(scan_df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for label, column in [
         (ALGO_SHORT[ALGO_ITER], "Iteratif (ms)"),
-        (ALGO_SHORT[ALGO_MEMO], "Rekursif Memo (ms)"),
+        (ALGO_SHORT[ALGO_MEMO], "Rekursif dengan memoisasi (ms)"),
     ]:
         rows.append(
             _power_row(
@@ -200,7 +200,7 @@ def analyze_time_lapse_scaling(timing_rows: list[dict]) -> pd.DataFrame:
 
 
 def recursion_call_growth(max_length: int = 10) -> pd.DataFrame:
-    """Hitung jumlah panggilan fungsi naif dan memo untuk panjang L = 1..max_length."""
+    """Hitung jumlah panggilan fungsi naive recursion dan rekursif dengan memoisasi untuk panjang L = 1..max_length."""
     rows = []
     for length in range(1, max_length + 1):
         tokens_a, tokens_b = lc.make_disjoint_tokens(length)
@@ -211,15 +211,15 @@ def recursion_call_growth(max_length: int = 10) -> pd.DataFrame:
         rows.append(
             {
                 "Panjang (L)": length,
-                "Rekursif Naif": naive_calls,
-                "Rekursif + Memo": memo_calls,
+                "Naive Recursion": naive_calls,
+                "Rekursif dengan memoisasi": memo_calls,
             }
         )
     return pd.DataFrame(rows)
 
 
 def state_visit_matrices(length: int = 6) -> tuple[np.ndarray, np.ndarray]:
-    """Matriks frekuensi kunjungan state (i, j) untuk rekursif naif dan memo."""
+    """Matriks frekuensi kunjungan state (i, j) untuk naive recursion dan rekursif dengan memoisasi."""
     lc.make_disjoint_tokens(length)
     naive_visits = np.zeros((length + 1, length + 1), dtype=int)
     memo_visits = np.zeros_like(naive_visits)
@@ -257,7 +257,7 @@ def state_visit_matrices(length: int = 6) -> tuple[np.ndarray, np.ndarray]:
 def build_recursion_visualization(
     max_length: int = 10, heatmap_length: int = 6
 ) -> dict:
-    """Data visualisasi rekursif naif vs memo: heatmap kunjungan state dan pertumbuhan panggilan."""
+    """Data visualisasi naive recursion vs rekursif dengan memoisasi: heatmap kunjungan state dan pertumbuhan panggilan."""
     naive_visits, memo_visits = state_visit_matrices(heatmap_length)
     return {
         "heatmap_length": heatmap_length,

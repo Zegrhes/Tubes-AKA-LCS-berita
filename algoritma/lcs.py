@@ -50,11 +50,11 @@ def lcs_table(a, b):
 
 
 class CallLimitExceeded(Exception):
-    """Rekursif naif dihentikan karena terlalu banyak memanggil dirinya."""
+    """Naive recursion dihentikan karena terlalu banyak memanggil dirinya."""
 
 
 def lcs_recursive_naive(a, b, max_calls=2_000_000):
-    """Rekursif biasa. Mengembalikan (panjang LCS, jumlah panggilan)."""
+    """Naive recursion. Mengembalikan (panjang LCS, jumlah panggilan)."""
     calls = 0
 
     def solve(i, j):
@@ -73,7 +73,7 @@ def lcs_recursive_naive(a, b, max_calls=2_000_000):
 
 
 def lcs_recursive_memo(a, b):
-    """Rekursif yang mengingat jawaban. Mengembalikan (panjang LCS, jumlah panggilan)."""
+    """Rekursif dengan memoisasi. Mengembalikan (panjang LCS, jumlah panggilan)."""
     memo = {}
     calls = 0
 

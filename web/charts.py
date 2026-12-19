@@ -12,12 +12,12 @@ ALGORITHM_STYLES = {
         "marker": "o",
         "linestyle": "-",
     },
-    "Rekursif + Memo": {
+    "Rekursif dengan memoisasi": {
         "color": PALETTE["amber"],
         "marker": "s",
         "linestyle": "--",
     },
-    "Rekursif Naif": {
+    "Naive Recursion": {
         "color": PALETTE["coral"],
         "marker": "^",
         "linestyle": ":",
@@ -74,8 +74,8 @@ def make_recursion_calls_chart(growth_df: pd.DataFrame):
     fig, ax = _figure(9.5, 4)
     x = growth_df["Panjang (L)"].to_numpy(dtype=float)
     for label, column, style_key in [
-        ("Rekursif Naif", "Rekursif Naif", "Rekursif Naif"),
-        ("Rekursif + Memo", "Rekursif + Memo", "Rekursif + Memo"),
+        ("Naive Recursion", "Naive Recursion", "Naive Recursion"),
+        ("Rekursif dengan memoisasi", "Rekursif dengan memoisasi", "Rekursif dengan memoisasi"),
     ]:
         style = ALGORITHM_STYLES[style_key]
         y = growth_df[column].to_numpy(dtype=float)
@@ -103,7 +103,7 @@ def make_recursion_calls_chart(growth_df: pd.DataFrame):
     ax.set_xlabel("Panjang token tiap judul L (n = m = L)")
     ax.set_ylabel("Jumlah pemanggilan fungsi (skala log)")
     ax.set_title(
-        "Pertumbuhan panggilan fungsi: naif O(2^(n+m)) vs memo Θ(n·m)", loc="left"
+        "Pertumbuhan panggilan fungsi: naive recursion O(2^(n+m)) vs rekursif dengan memoisasi Θ(n·m)", loc="left"
     )
     ax.legend()
     style_axes(ax)
@@ -115,7 +115,7 @@ def make_state_visits_chart(visualization: dict):
     length = visualization["heatmap_length"]
     panels = [
         (
-            "Rekursif Naif",
+            "Naive Recursion",
             visualization["naive_visits"],
             (
                 f"{visualization['naive_total']:,} panggilan, "
@@ -125,7 +125,7 @@ def make_state_visits_chart(visualization: dict):
             "naive_visits",
         ),
         (
-            "Rekursif + Memo",
+            "Rekursif dengan memoisasi",
             visualization["memo_visits"],
             (
                 f"{visualization['memo_total']:,} panggilan, "
@@ -233,7 +233,7 @@ def make_time_lapse_chart(rows: list[dict]):
 def _plot_algorithm_series(ax, x, df: pd.DataFrame) -> None:
     series = [
         ("Iteratif", "Iteratif (ms)", "Iteratif"),
-        ("Rekursif + Memo", "Rekursif Memo (ms)", "Rekursif + Memo"),
+        ("Rekursif dengan memoisasi", "Rekursif dengan memoisasi (ms)", "Rekursif dengan memoisasi"),
     ]
     for label, column, style_key in series:
         style = ALGORITHM_STYLES[style_key]
@@ -251,12 +251,12 @@ def _plot_algorithm_series(ax, x, df: pd.DataFrame) -> None:
 
 
 def _plot_naive_length_series(ax, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    naive = pd.to_numeric(df["Rekursif Naif (ms)"], errors="coerce")
+    naive = pd.to_numeric(df["Naive Recursion (ms)"], errors="coerce")
     mask = naive.notna().to_numpy()
     naive_x = df["Ukuran (token)"].to_numpy(dtype=float)[mask]
     naive_y = naive.to_numpy(dtype=float)[mask]
     if len(naive_x):
-        style = ALGORITHM_STYLES["Rekursif Naif"]
+        style = ALGORITHM_STYLES["Naive Recursion"]
         ax.plot(
             naive_x,
             naive_y,
@@ -265,7 +265,7 @@ def _plot_naive_length_series(ax, df: pd.DataFrame) -> tuple[np.ndarray, np.ndar
             linestyle=style["linestyle"],
             markersize=5,
             linewidth=1.8,
-            label="Rekursif Naif",
+            label="Naive Recursion",
         )
     return naive_x, naive_y
 
@@ -339,7 +339,7 @@ def make_scan_chart(df: pd.DataFrame, scale: str):
 
     for label, column, style_key in [
         ("Iteratif", "Iteratif (ms)", "Iteratif"),
-        ("Rekursif + Memo", "Rekursif Memo (ms)", "Rekursif + Memo"),
+        ("Rekursif dengan memoisasi", "Rekursif dengan memoisasi (ms)", "Rekursif dengan memoisasi"),
     ]:
         style = ALGORITHM_STYLES[style_key]
         ax.plot(

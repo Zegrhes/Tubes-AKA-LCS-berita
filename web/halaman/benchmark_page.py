@@ -33,10 +33,10 @@ def _cached_length_benchmark(sizes: tuple[int, ...]) -> pd.DataFrame:
 
 def _format_length_table(bench_df: pd.DataFrame) -> pd.DataFrame:
     display = bench_df.copy()
-    display["Rekursif Naif (ms)"] = display["Rekursif Naif (ms)"].map(
+    display["Naive Recursion (ms)"] = display["Naive Recursion (ms)"].map(
         lambda value: "-" if pd.isna(value) else f"{value:,.2f}"
     )
-    display["Panggilan Naif"] = display["Panggilan Naif"].map(
+    display["Panggilan Naive Recursion"] = display["Panggilan Naive Recursion"].map(
         lambda value: "-" if pd.isna(value) else f"{int(value):,}"
     )
     return display
@@ -66,8 +66,8 @@ def _download_benchmark_button(
 
 def _render_length_tab() -> None:
     st.markdown(
-        "Dua string sintetis tanpa token yang sama dipakai agar rekursif naif selalu berada "
-        "di kasus terburuk. Iteratif dan rekursif + memo diukur untuk setiap panjang `L` token."
+        "Dua string sintetis tanpa token yang sama dipakai agar naive recursion selalu berada "
+        "di kasus terburuk. Iteratif dan rekursif dengan memoisasi diukur untuk setiap panjang `L` token."
     )
     sizes_text = st.text_input(
         "Daftar ukuran panjang token (pisahkan koma)",
@@ -75,7 +75,7 @@ def _render_length_tab() -> None:
         key="bench_len_sizes",
     )
     st.caption(
-        f"Rekursif naif hanya dijalankan sampai L ≤ {NAIVE_BENCH_MAX_LEN} token "
+        f"Naive recursion hanya dijalankan sampai L ≤ {NAIVE_BENCH_MAX_LEN} token "
         f"(batas {NAIVE_BENCH_MAX_CALLS:,} panggilan). Ukuran lebih besar ditandai timeout atau dilewati."
     )
     sizes = parse_sizes(sizes_text)
@@ -120,12 +120,12 @@ def _render_length_tab() -> None:
         "bench_len_download",
     )
     st.markdown(
-        "Iteratif dan rekursif + memo mengikuti pertumbuhan polinomial `Θ(n·m)`. Rekursif naif "
+        "Iteratif dan rekursif dengan memoisasi mengikuti pertumbuhan polinomial `Θ(n·m)`. Naive recursion "
         "meledak secara eksponensial `O(2^(n+m))`, sehingga tidak layak untuk input besar."
     )
     render_empirical_section(
         analyze_length_scaling(bench_df),
-        "Baris waktu rekursif naif dapat menyimpang karena noise dan jumlah titik yang sedikit; "
+        "Baris waktu naive recursion dapat menyimpang karena noise dan jumlah titik yang sedikit; "
         "baris panggilan memakai jumlah pemanggilan fungsi yang deterministik.",
     )
 
@@ -142,8 +142,8 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
         key="bench_scan_sizes",
     )
     st.caption(
-        "Rekursif naif tidak dijalankan pada mode ini karena terlalu lambat; "
-        "perbandingan memakai rekursif + memoization."
+        "Naive recursion tidak dijalankan pada mode ini karena terlalu lambat; "
+        "perbandingan memakai rekursif dengan memoisasi."
     )
     sizes = parse_sizes(sizes_text)
     has_query = bool(query)
@@ -199,7 +199,7 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
         "bench_scan_download",
     )
     st.markdown(
-        "Kedua algoritma tumbuh linear terhadap `N`. Rekursif + memo memiliki konstanta lebih "
+        "Kedua algoritma tumbuh linear terhadap `N`. Rekursif dengan memoisasi memiliki konstanta lebih "
         "besar karena overhead pemanggilan fungsi dan dictionary, tetapi kelas kompleksitas totalnya "
         "tetap `Θ(N · n · m)`."
     )
