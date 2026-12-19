@@ -1,9 +1,8 @@
-import os
 
 import pandas as pd
 import streamlit as st
 
-import lcs_core as lc
+from algoritma import lcs as lc
 
 
 @st.cache_data(show_spinner="Memuat dataset judul berita...")
@@ -17,12 +16,6 @@ def load_data(path: str) -> pd.DataFrame:
     df["tokens"] = df["title"].map(lc.tokenize)
     df["token_count"] = df["tokens"].map(len)
     return df
-
-
-def save_csv(df: pd.DataFrame, path: str) -> None:
-    """Simpan DataFrame ke CSV dan buat foldernya bila belum ada."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    df.to_csv(path, index=False)
 
 
 def parse_sizes(text: str) -> list[int]:

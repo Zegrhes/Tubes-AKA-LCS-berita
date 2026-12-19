@@ -2,8 +2,8 @@ import time
 
 import pandas as pd
 
-import lcs_core as lc
-from lcs_app.config import NAIVE_BENCH_MAX_CALLS, NAIVE_BENCH_MAX_LEN
+from algoritma import lcs as lc
+from web.config import NAIVE_BENCH_MAX_CALLS, NAIVE_BENCH_MAX_LEN
 
 
 def run_length_benchmark(sizes: list[int]) -> pd.DataFrame:

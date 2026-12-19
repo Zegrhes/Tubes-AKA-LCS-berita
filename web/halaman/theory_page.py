@@ -3,10 +3,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from lcs_app.charts import make_recursion_calls_chart, make_state_visits_chart
-from lcs_app.config import PALETTE
-from lcs_app.empirical import build_recursion_visualization
-from lcs_app.theme import page_header, style_axes
+from web.charts import make_recursion_calls_chart, make_state_visits_chart
+from web.config import PALETTE
+from web.empirical import build_recursion_visualization
+from web.theme import page_header, style_axes
 
 
 @st.cache_data(show_spinner=False)

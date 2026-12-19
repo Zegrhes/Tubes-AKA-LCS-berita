@@ -2,19 +2,17 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-import lcs_core as lc
-from lcs_app.benchmark import run_length_benchmark, run_scan_benchmark
-from lcs_app.charts import make_length_chart, make_scan_chart
-from lcs_app.components import render_empirical_section, title_picker
-from lcs_app.config import (
-    BENCH_LEN_PATH,
-    BENCH_SCAN_PATH,
+from algoritma import lcs as lc
+from web.benchmark import run_length_benchmark, run_scan_benchmark
+from web.charts import make_length_chart, make_scan_chart
+from web.components import render_empirical_section, title_picker
+from web.config import (
     NAIVE_BENCH_MAX_CALLS,
     NAIVE_BENCH_MAX_LEN,
 )
-from lcs_app.data import parse_sizes, save_csv
-from lcs_app.empirical import analyze_length_scaling, analyze_scan_scaling
-from lcs_app.theme import page_header
+from web.data import parse_sizes
+from web.empirical import analyze_length_scaling, analyze_scan_scaling
+from web.theme import page_header
 
 LENGTH_SCALES = {
     "Linear": "linear",
@@ -36,10 +34,10 @@ def _cached_length_benchmark(sizes: tuple[int, ...]) -> pd.DataFrame:
 def _format_length_table(bench_df: pd.DataFrame) -> pd.DataFrame:
     display = bench_df.copy()
     display["Rekursif Naif (ms)"] = display["Rekursif Naif (ms)"].map(
-        lambda value: "—" if pd.isna(value) else f"{value:,.2f}"
+        lambda value: "-" if pd.isna(value) else f"{value:,.2f}"
     )
     display["Panggilan Naif"] = display["Panggilan Naif"].map(
-        lambda value: "—" if pd.isna(value) else f"{int(value):,}"
+        lambda value: "-" if pd.isna(value) else f"{int(value):,}"
     )
     return display
 
@@ -95,7 +93,6 @@ def _render_length_tab() -> None:
     if run_clicked:
         with st.spinner("Menghitung benchmark panjang judul..."):
             bench_df = _cached_length_benchmark(sizes_key)
-        save_csv(bench_df, BENCH_LEN_PATH)
         st.session_state["bench_len_cache"] = {"key": sizes_key, "df": bench_df}
 
     cached = st.session_state.get("bench_len_cache")
@@ -170,7 +167,6 @@ def _render_scan_tab(df: pd.DataFrame) -> None:
     if run_clicked:
         with st.spinner("Menghitung benchmark pemindaian..."):
             scan_df = run_scan_benchmark(query_tokens, df, sizes)
-        save_csv(scan_df, BENCH_SCAN_PATH)
         st.session_state["bench_scan_cache"] = {
             "key": cache_key,
             "df": scan_df,

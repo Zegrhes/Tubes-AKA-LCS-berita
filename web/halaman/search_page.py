@@ -2,10 +2,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-import lcs_core as lc
-from lcs_app.charts import make_time_lapse_chart, make_timing_chart
-from lcs_app.components import render_empirical_section, title_picker
-from lcs_app.config import (
+from algoritma import lcs as lc
+from web.charts import make_time_lapse_chart, make_timing_chart
+from web.components import render_empirical_section, title_picker
+from web.config import (
     ALGO_ITER,
     ALGO_MEMO,
     ALGO_NAIVE,
@@ -13,9 +13,9 @@ from lcs_app.config import (
     NAIVE_SEARCH_MAX_LIMIT,
     PALETTE,
 )
-from lcs_app.empirical import analyze_time_lapse_scaling
-from lcs_app.search import run_search
-from lcs_app.theme import page_header, style_axes
+from web.empirical import analyze_time_lapse_scaling
+from web.search import run_search
+from web.theme import page_header, style_axes
 
 LIMIT_OPTIONS = [10, 25, 100, 1000, 5000, 10000, 50000, "Semua"]
 DEFAULT_LIMIT_INDEX = 3

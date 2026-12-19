@@ -6,8 +6,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from lcs_app.config import LCS_RESULTS_PATH, PALETTE
-from lcs_app.theme import page_header, style_axes
+from web.config import LCS_RESULTS_PATH, PALETTE
+from web.theme import page_header, style_axes
 
 
 def render(df: pd.DataFrame) -> None:
@@ -75,5 +75,5 @@ def render(df: pd.DataFrame) -> None:
             st.dataframe(pairs, hide_index=True)
     else:
         st.info(
-            "File `results/lcs_results.json` belum ada. Jalankan notebook `analisis_lcs_berita.ipynb`."
+            "File `web/lcs_results.json` belum ada. Jalankan notebook `notebook/analisis.ipynb`."
         )

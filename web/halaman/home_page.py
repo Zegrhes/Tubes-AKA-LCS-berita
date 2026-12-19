@@ -2,8 +2,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from lcs_app.config import PALETTE
-from lcs_app.theme import page_header, style_axes
+from web.config import PALETTE
+from web.theme import page_header, style_axes
 
 TASK_MAPPING = [
     ("Antarmuka utama", "Beranda dengan ringkasan dataset dan navigasi sidebar"),
@@ -55,7 +55,7 @@ def render(df: pd.DataFrame) -> None:
         "pada judul berita Indonesia.",
     )
     st.markdown(
-        '<div class="byline">Kelompok OAS, IF-49-11. Alfandi Hassan (10125053), '
+        '<div class="byline">Kelompok OAS, IF-49-11. Alfandi Hassan (103012530053), '
         "Muhammad Rakan Arami (1012500393), Syahran Fadhil Dafanindra (1012500120)</div>",
         unsafe_allow_html=True,
     )

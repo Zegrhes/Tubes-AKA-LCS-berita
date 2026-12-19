@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
-from lcs_app.config import ALGO_COLORS, ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, PALETTE
-from lcs_app.theme import style_axes
+from web.config import ALGO_COLORS, ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, PALETTE
+from web.theme import style_axes
 
 ALGORITHM_STYLES = {
     "Iteratif": {

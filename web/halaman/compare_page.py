@@ -4,11 +4,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-import lcs_core as lc
-from lcs_app.charts import make_timing_chart
-from lcs_app.components import title_picker
-from lcs_app.config import ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, NAIVE_MAX_CALLS
-from lcs_app.theme import page_header
+from algoritma import lcs as lc
+from web.charts import make_timing_chart
+from web.components import title_picker
+from web.config import ALGO_ITER, ALGO_MEMO, ALGO_NAIVE, NAIVE_MAX_CALLS
+from web.theme import page_header
 
 
 def _measure_iterative(tok_a: tuple[str, ...], tok_b: tuple[str, ...]) -> dict:

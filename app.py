@@ -2,9 +2,9 @@ import os
 
 import streamlit as st
 
-from lcs_app.config import DATA_PATH
-from lcs_app.data import load_data
-from lcs_app.pages import (
+from web.config import DATA_PATH
+from web.data import load_data
+from web.halaman import (
     benchmark_page,
     compare_page,
     explore_page,
@@ -12,7 +12,7 @@ from lcs_app.pages import (
     search_page,
     theory_page,
 )
-from lcs_app.theme import inject_css
+from web.theme import inject_css
 
 SIDEBAR_BRAND = """
 <div class="sidebar-brand">
@@ -40,7 +40,7 @@ def main() -> None:
     if not os.path.exists(DATA_PATH):
         st.error(
             f"Dataset tidak ditemukan di `{DATA_PATH}`. Unduh Indonesian News Title Dataset "
-            "dari Kaggle, lalu letakkan `indonesian-news-title.csv` di root proyek."
+            "dari Kaggle, lalu letakkan `indonesian-news-title.csv` di folder `notebook/`."
         )
         st.stop()
 

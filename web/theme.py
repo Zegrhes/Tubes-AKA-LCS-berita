@@ -3,7 +3,7 @@ import os
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from lcs_app.config import BASE_DIR, PALETTE
+from web.config import BASE_DIR, PALETTE
 
 plt.rcParams.update(
     {
@@ -28,7 +28,7 @@ plt.rcParams.update(
     }
 )
 
-STYLE_PATH = os.path.join(BASE_DIR, "assets", "style.css")
+STYLE_PATH = os.path.join(BASE_DIR, "web", "assets", "style.css")
 
 
 def inject_css() -> None:

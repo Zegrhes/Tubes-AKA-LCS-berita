@@ -3,8 +3,8 @@ import math
 import numpy as np
 import pandas as pd
 
-import lcs_core as lc
-from lcs_app.config import (
+from algoritma import lcs as lc
+from web.config import (
     ALGO_ITER,
     ALGO_MEMO,
     ALGO_SHORT,

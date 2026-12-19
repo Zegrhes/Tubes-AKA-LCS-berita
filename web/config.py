@@ -1,11 +1,8 @@
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_PATH = os.path.join(BASE_DIR, "indonesian-news-title.csv")
-RESULTS_DIR = os.path.join(BASE_DIR, "results")
-BENCH_LEN_PATH = os.path.join(RESULTS_DIR, "benchmark_panjang.csv")
-BENCH_SCAN_PATH = os.path.join(RESULTS_DIR, "benchmark_scan.csv")
-LCS_RESULTS_PATH = os.path.join(RESULTS_DIR, "lcs_results.json")
+DATA_PATH = os.path.join(BASE_DIR, "notebook", "indonesian-news-title.csv")
+LCS_RESULTS_PATH = os.path.join(BASE_DIR, "web", "lcs_results.json")
 
 ALGO_ITER = "Iteratif (Bottom-Up DP)"
 ALGO_MEMO = "Rekursif + Memoization"

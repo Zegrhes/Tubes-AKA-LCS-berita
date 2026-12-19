@@ -3,8 +3,8 @@ import time
 import numpy as np
 import pandas as pd
 
-import lcs_core as lc
-from lcs_app.config import ALGO_ITER, ALGO_MEMO, NAIVE_SEARCH_MAX_CALLS
+from algoritma import lcs as lc
+from web.config import ALGO_ITER, ALGO_MEMO, NAIVE_SEARCH_MAX_CALLS
 
 
 def run_search(
