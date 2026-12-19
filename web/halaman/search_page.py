@@ -248,7 +248,7 @@ def _render_controls(df: pd.DataFrame) -> dict:
     ]
     if use_naive:
         st.caption(
-            "Naive recursion tumbuh eksponensial. Pada dataset ini, 100 judul dengan acuan "
+            "Rekursif tumbuh eksponensial. Pada dataset ini, 100 judul dengan acuan "
             f"±9 token memakan sekitar 8 detik, sehingga dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul."
         )
 
@@ -311,8 +311,8 @@ def render(df: pd.DataFrame) -> None:
         return
     if naive_blocked:
         st.warning(
-            f"Naive recursion dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul. "
-            "Pilih batas 10, 25, atau 100, atau hapus centang Naive Recursion."
+            f"Rekursif dibatasi maksimal {NAIVE_SEARCH_MAX_LIMIT} judul. "
+            "Pilih batas 10, 25, atau 100, atau hapus centang Rekursif."
         )
         return
 

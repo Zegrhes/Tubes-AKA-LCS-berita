@@ -6,12 +6,12 @@ LCS_RESULTS_PATH = os.path.join(BASE_DIR, "web", "lcs_results.json")
 
 ALGO_ITER = "Iteratif"
 ALGO_MEMO = "Rekursif dengan memoisasi"
-ALGO_NAIVE = "Naive Recursion"
+ALGO_NAIVE = "Rekursif"
 ALGOS = [ALGO_ITER, ALGO_MEMO, ALGO_NAIVE]
 ALGO_SHORT = {
     ALGO_ITER: "Iteratif",
     ALGO_MEMO: "Rekursif dengan memoisasi",
-    ALGO_NAIVE: "Naive Recursion",
+    ALGO_NAIVE: "Rekursif",
 }
 
 NAIVE_MAX_CALLS = 3_000_000

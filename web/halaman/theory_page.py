@@ -74,7 +74,7 @@ def _growth_comparison_chart():
         exponential_norm,
         marker="^",
         markersize=4,
-        label="Naive recursion: O(2^(n+m)) ≈ 4^L",
+        label="Rekursif: O(2^(n+m)) ≈ 4^L",
         color=PALETTE["amber"],
     )
     ax.set_xlabel("Panjang token L (dengan n = m = L)")
@@ -100,7 +100,7 @@ def _complexity_table() -> pd.DataFrame:
                 "Spasi": "Θ(n·m) tabel; Θ(min(n,m)) rolling",
             },
             {
-                "Algoritma": "Naive recursion",
+                "Algoritma": "Rekursif",
                 "Terbaik": "Ω(min(n,m))",
                 "Rata-rata": "eksponensial",
                 "Terburuk": "O(2^(n+m))",
@@ -111,12 +111,12 @@ def _complexity_table() -> pd.DataFrame:
             },
             {
                 "Algoritma": "Rekursif dengan memoisasi",
-                "Terbaik": "Θ(n·m)",
+                "Terbaik": "Θ(min(n,m))",
                 "Rata-rata": "Θ(n·m)",
                 "Terburuk": "Θ(n·m)",
                 "Big-O": "O(n·m)",
                 "Θ": "Θ(n·m)",
-                "Ω": "Ω(n·m)",
+                "Ω": "Ω(min(n,m))",
                 "Spasi": "Θ(n·m) memoisasi + Θ(n+m) stack",
             },
         ]
@@ -143,12 +143,12 @@ def render() -> None:
     st.markdown("Untuk LCS dua barisan token dengan panjang `n` dan `m`:")
     st.dataframe(_complexity_table(), hide_index=True)
     st.caption(
-        "Naive recursion: kasus terbaik terjadi saat semua token cocok berurutan; "
+        "Rekursif: kasus terbaik terjadi saat semua token cocok berurutan; "
         "kasus terburuk saat token selalu berbeda sehingga pohon rekursi bercabang dua."
     )
     st.markdown(
         """
-        **Rekurens naive recursion (kasus terburuk, token selalu berbeda):**
+        **Relasi rekurensi rekursif (kasus terburuk, token selalu berbeda):**
 
         `T(n, m) = T(n-1, m) + T(n, m-1) + Θ(1)`
 
@@ -163,9 +163,9 @@ def render() -> None:
     st.subheader("Pertumbuhan polinomial vs eksponensial")
     _show_chart(_growth_comparison_chart())
 
-    st.subheader("Visualisasi naive recursion vs rekursif dengan memoisasi")
+    st.subheader("Visualisasi rekursif vs rekursif dengan memoisasi")
     st.markdown(
-        "Kedua algoritma memakai recurrence yang sama, tetapi naive recursion tidak menyimpan "
+        "Kedua algoritma memakai recurrence yang sama, tetapi rekursif tidak menyimpan "
         "hasil submasalah sehingga state `(i, j)` yang sama dihitung berulang kali. "
         "Rekursif dengan memoisasi menyimpan hasil setiap state di dictionary."
     )
@@ -173,7 +173,7 @@ def render() -> None:
     _show_chart(make_state_visits_chart(visualization))
     st.caption(
         f"Pada L = {visualization['heatmap_length']} token saling lepas, kedua algoritma "
-        f"mengunjungi {visualization['unique_states']} state yang sama. Naive recursion "
+        f"mengunjungi {visualization['unique_states']} state yang sama. Rekursif "
         f"memanggil fungsi {visualization['naive_total']:,} kali dengan satu state dikunjungi "
         f"hingga {visualization['naive_max']:,} kali. Rekursif dengan memoisasi hanya memanggil fungsi "
         f"{visualization['memo_total']:,} kali karena state tersimpan dipakai ulang."
@@ -181,12 +181,12 @@ def render() -> None:
     _show_chart(make_recursion_calls_chart(visualization["growth"]))
     st.caption(
         "Sumbu Y memakai skala log dan data dihitung dari jumlah pemanggilan fungsi aktual "
-        "untuk L = 1 sampai 10 token. Naive recursion naik mendekati garis lurus eksponensial, "
+        "untuk L = 1 sampai 10 token. Rekursif naik mendekati garis lurus eksponensial, "
         "sedangkan rekursif dengan memoisasi tumbuh jauh lebih lambat mengikuti kelas Θ(n·m)."
     )
 
     st.markdown(
-        "Iteratif dan rekursif dengan memoisasi berada di kelas `Θ(n·m)`. Naive recursion hanya praktis "
+        "Iteratif dan rekursif dengan memoisasi berada di kelas `Θ(n·m)`. Rekursif hanya praktis "
         "untuk input sangat kecil karena pertumbuhannya `O(2^(n+m))`."
     )
     st.caption(

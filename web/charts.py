@@ -17,7 +17,7 @@ ALGORITHM_STYLES = {
         "marker": "s",
         "linestyle": "--",
     },
-    "Naive Recursion": {
+    "Rekursif": {
         "color": PALETTE["coral"],
         "marker": "^",
         "linestyle": ":",
@@ -74,7 +74,7 @@ def make_recursion_calls_chart(growth_df: pd.DataFrame):
     fig, ax = _figure(9.5, 4)
     x = growth_df["Panjang (L)"].to_numpy(dtype=float)
     for label, column, style_key in [
-        ("Naive Recursion", "Naive Recursion", "Naive Recursion"),
+        ("Rekursif", "Rekursif", "Rekursif"),
         ("Rekursif dengan memoisasi", "Rekursif dengan memoisasi", "Rekursif dengan memoisasi"),
     ]:
         style = ALGORITHM_STYLES[style_key]
@@ -103,7 +103,7 @@ def make_recursion_calls_chart(growth_df: pd.DataFrame):
     ax.set_xlabel("Panjang token tiap judul L (n = m = L)")
     ax.set_ylabel("Jumlah pemanggilan fungsi (skala log)")
     ax.set_title(
-        "Pertumbuhan panggilan fungsi: naive recursion O(2^(n+m)) vs rekursif dengan memoisasi Θ(n·m)", loc="left"
+        "Pertumbuhan panggilan fungsi: rekursif O(2^(n+m)) vs rekursif dengan memoisasi Θ(n·m)", loc="left"
     )
     ax.legend()
     style_axes(ax)
@@ -115,7 +115,7 @@ def make_state_visits_chart(visualization: dict):
     length = visualization["heatmap_length"]
     panels = [
         (
-            "Naive Recursion",
+            "Rekursif",
             visualization["naive_visits"],
             (
                 f"{visualization['naive_total']:,} panggilan, "
@@ -251,12 +251,12 @@ def _plot_algorithm_series(ax, x, df: pd.DataFrame) -> None:
 
 
 def _plot_naive_length_series(ax, df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    naive = pd.to_numeric(df["Naive Recursion (ms)"], errors="coerce")
+    naive = pd.to_numeric(df["Rekursif (ms)"], errors="coerce")
     mask = naive.notna().to_numpy()
     naive_x = df["Ukuran (token)"].to_numpy(dtype=float)[mask]
     naive_y = naive.to_numpy(dtype=float)[mask]
     if len(naive_x):
-        style = ALGORITHM_STYLES["Naive Recursion"]
+        style = ALGORITHM_STYLES["Rekursif"]
         ax.plot(
             naive_x,
             naive_y,
@@ -265,7 +265,7 @@ def _plot_naive_length_series(ax, df: pd.DataFrame) -> tuple[np.ndarray, np.ndar
             linestyle=style["linestyle"],
             markersize=5,
             linewidth=1.8,
-            label="Naive Recursion",
+            label="Rekursif",
         )
     return naive_x, naive_y
 

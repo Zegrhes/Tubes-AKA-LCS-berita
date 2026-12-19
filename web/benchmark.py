@@ -7,7 +7,7 @@ from web.config import NAIVE_BENCH_MAX_CALLS, NAIVE_BENCH_MAX_LEN
 
 
 def run_length_benchmark(sizes: list[int]) -> pd.DataFrame:
-    """Bandingkan iteratif, rekursif dengan memoisasi, dan naive recursion pada panjang string sintetis."""
+    """Bandingkan iteratif, rekursif dengan memoisasi, dan rekursif pada panjang string sintetis."""
     rows = []
     for length in sizes:
         tokens_a, tokens_b = lc.make_disjoint_tokens(length)
@@ -40,9 +40,9 @@ def run_length_benchmark(sizes: list[int]) -> pd.DataFrame:
                 "Ukuran (token)": length,
                 "Iteratif (ms)": round(iterative_ms, 4),
                 "Rekursif dengan memoisasi (ms)": round(memo_ms, 4),
-                "Naive Recursion (ms)": naive_ms,
-                "Panggilan Naive Recursion": naive_calls,
-                "Status Naive Recursion": naive_status,
+                "Rekursif (ms)": naive_ms,
+                "Panggilan Rekursif": naive_calls,
+                "Status Rekursif": naive_status,
                 "Rasio Memoisasi/Iteratif": round(memo_ms / iterative_ms, 2)
                 if iterative_ms > 0
                 else None,

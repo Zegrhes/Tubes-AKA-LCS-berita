@@ -77,7 +77,7 @@ def render(df: pd.DataFrame) -> None:
             """
             1. **Bandingkan Dua Judul**: pilih dua judul, jalankan tiga algoritma, lihat tabel DP dan waktu.
             2. **Cari Judul Mirip**: pilih acuan, centang algoritma, cari Top-N atau threshold.
-            3. **Benchmark & Grafik**: atur ukuran masukan, pilih skala, lihat tabel dan grafik.
+            3. **Benchmark & Grafik**: atur ukuran input, pilih skala, lihat tabel dan grafik.
             4. **Teori Kompleksitas**: definisi Big-O, Θ, Ω dan posisi ketiga algoritma.
             5. **Eksplorasi Dataset**: distribusi data serta hasil eksperimen notebook.
             """

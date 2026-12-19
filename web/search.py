@@ -74,7 +74,7 @@ def run_search(
                     text=f"Memindai {index:,} dari {total:,} judul dengan {algo}",
                 )
     except lc.CallLimitExceeded as exc:
-        raise RuntimeError(f"Naive recursion terlalu berat: {exc}") from exc
+        raise RuntimeError(f"Rekursif terlalu berat: {exc}") from exc
 
     elapsed_ms = compute_ms
 
