@@ -18,7 +18,7 @@ SIDEBAR_BRAND = """
 <div class="sidebar-brand">
     <span class="sidebar-kicker">Tugas Besar AKA</span>
     <span class="sidebar-title">LCS pada Judul Berita</span>
-    <span class="sidebar-sub">Kelompok OAS, IF-49-11</span>
+    <span class="sidebar-sub">Kelompok Kebangkitan, IF-49-11</span>
 </div>
 """
 
@@ -33,7 +33,7 @@ SIDEBAR_FOOTER = """
 
 def main() -> None:
     st.set_page_config(
-        page_title="LCS Judul Berita - AKA OAS",
+        page_title="LCS Judul Berita - AKA Kebangkitan",
         layout="wide",
     )
     inject_css()

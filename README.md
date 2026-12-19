@@ -1,4 +1,4 @@
-# Tubes AKA - LCS Judul Berita (Kelompok OAS)
+# Tubes AKA - LCS Judul Berita (Kelompok Kebangkitan)
 
 Aplikasi Streamlit untuk membandingkan algoritma **Longest Common Subsequence (LCS) iteratif dan rekursif** pada judul berita Indonesia.
 
