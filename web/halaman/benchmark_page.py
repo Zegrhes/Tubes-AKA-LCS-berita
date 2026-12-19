@@ -95,7 +95,7 @@ def _table(data: pd.DataFrame) -> None:
 def render(df: pd.DataFrame) -> None:
     ui.header(
         "Iteratif atau rekursif, mana lebih cepat?",
-        "Waktu menghitung LCS dua judul berita, diukur langsung di komputer ini.",
+        "Waktu menghitung LCS dua judul berita, diukur langsung saat pengujian dijalankan.",
     )
     titles = df["tokens"].tolist()
     card = st.container(key="kartu_atur")
